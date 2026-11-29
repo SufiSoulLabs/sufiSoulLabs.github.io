@@ -163,6 +163,10 @@
   .switch::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
   .switch[aria-checked="true"] { background: var(--amber); }
   .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .seg { flex: none; display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--faint); height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--amber); color: var(--on-amber); }
+  .pref select { flex: none; max-width: 52%; font: inherit; font-size: 13.5px; color: var(--ink); background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 10px; height: 36px; padding: 0 8px; }
 
   /* first run: the face stays visible above the card */
   #hello { position: fixed; inset: 0; z-index: 6; display: grid; align-items: end; justify-items: center; overflow-y: auto;
@@ -305,6 +309,9 @@
         <div class="pref"><div><b id="sfxLbl">Sounds</b></div><button class="switch" id="sfxBtn" role="switch" aria-checked="true" aria-labelledby="sfxLbl"></button></div>
         <div class="pref"><div><b id="camLbl">Eyes follow you</b><small id="camSub"></small></div><button class="switch" id="camBtn" role="switch" aria-checked="false" aria-labelledby="camLbl"></button></div>
         <div class="pref"><div><b id="earLbl">Hands-free “Hey Pip”</b><small id="earSub"></small></div><button class="switch" id="earBtn" role="switch" aria-checked="false" aria-labelledby="earLbl"></button></div>
+        <div class="pref"><div><b>Voice tone</b></div><div class="seg" id="toneSeg" role="group" aria-label="Voice tone">
+          <button data-tone="deep">Deep</button><button data-tone="calm">Calm</button><button data-tone="bright">Bright</button></div></div>
+        <div class="pref" id="voiceRow"><div><b>Voice</b><small>Voices installed on this phone.</small></div><select id="voiceSel" aria-label="Voice"></select></div>
         <div class="pref"><div><b id="deskLbl">Desk mode</b><small id="deskSub"></small></div><button class="switch" id="deskBtn" role="switch" aria-checked="true" aria-labelledby="deskLbl"></button></div>
       </div>
     </div>
@@ -820,11 +827,16 @@
 
   // ---------- voice out ----------
   let voices = [];
-  const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (_) {} };
+  const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (_) {} try { fillVoices(); } catch (_) {} };
   if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
   // English voice, unless the text has Hindi script in it (your own words in a note), so those get read out properly
   const DEVA = /[\u0900-\u097F]/;
+  // voice tone: pitch and speed. "calm" is a grown-up, natural voice
+  const TONES = { deep: [.78, .96], calm: [.95, 1], bright: [1.25, 1.04] };
+  let tone = store.get('pip.tone', 'calm'), voicePick = store.get('pip.voice', '');
+  const englishVoices = () => voices.filter(v => /^en/i.test(v.lang));
   function pickVoice(text) {
+    if (!DEVA.test(text) && voicePick) { const v = voices.find(v => v.voiceURI === voicePick); if (v) return v; }
     const want = DEVA.test(text) ? ['hi-IN', 'hi', 'en-IN'] : ['en-IN', 'en-GB', 'en-US', 'en'];
     for (const w of want) {
       const v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()));
@@ -844,7 +856,7 @@
       const u = new SpeechSynthesisUtterance(text.replace(/[“”"💖👋]/g, ''));
       const v = pickVoice(text); if (v) u.voice = v;
       u.lang = DEVA.test(text) ? 'hi-IN' : 'en-IN';
-      u.pitch = 1.45; u.rate = 1.04;
+      [u.pitch, u.rate] = TONES[tone] || TONES.calm;
       u.onstart = () => { face.talking(true); ears.mute(); };
       u.onend = u.onerror = () => {
         face.talking(false); ears.mute(700);
@@ -997,6 +1009,21 @@
   const syncSfx = () => sfxBtn.setAttribute('aria-checked', sfx.on);
   sfxBtn.onclick = () => { sfx.on = !sfx.on; store.set('pip.sfx', sfx.on); syncSfx(); sfx.unlock(); sfx.play('wake'); };
   syncSfx();
+
+  // ---------- voice settings ----------
+  function syncTone() { document.querySelectorAll('#toneSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === tone)); }
+  document.querySelectorAll('#toneSeg button').forEach(b => b.onclick = () => {
+    tone = b.dataset.tone; store.set('pip.tone', tone); syncTone(); say("Hi, this is how I sound now.", 'talk');
+  });
+  function fillVoices() {
+    const sel = $('voiceSel'), list = englishVoices();
+    $('voiceRow').classList.toggle('hidden', list.length < 2);       // nothing to choose if the phone has one voice
+    sel.innerHTML = '<option value="">Automatic</option>';
+    for (const v of list) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`; sel.append(o); }
+    sel.value = list.some(v => v.voiceURI === voicePick) ? voicePick : '';
+  }
+  $('voiceSel').onchange = e => { voicePick = e.target.value; store.set('pip.voice', voicePick); say("Hi, this is how I sound now.", 'talk'); };
+  syncTone(); fillVoices();
 
   // ---------- the face ----------
   // Two glowing eyes with real eyelids. Every value moves on a spring, so expressions blend instead of switching.
