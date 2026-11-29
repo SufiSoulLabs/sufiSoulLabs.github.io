@@ -1,6 +1,6 @@
 # joestilllives.github.io
 
-Personal site of Rahul Gupta (Joe), served by GitHub Pages at <https://joestilllives.github.io>.
+**SufiSoulLab**: personal site of Rahul Gupta (Joe), served by GitHub Pages at <https://joestilllives.github.io>.
 
 | Path | What it is |
 | --- | --- |
@@ -17,3 +17,11 @@ Personal site of Rahul Gupta (Joe), served by GitHub Pages at <https://joestilll
 Everything is plain HTML, CSS and JavaScript with no build step. Push to `master` and Pages publishes it.
 
 Licensed under the MIT License (see `LICENSE`).
+
+## More from the lab
+
+The home page also links every other project repo:
+[Mula](https://joestilllives.github.io/Mula/), [Hachi](https://joestilllives.github.io/Hachi/),
+[Sloww](https://github.com/Joestilllives/sloww), [EquiLens India Quant](https://github.com/Joestilllives/equilens-india-quant),
+[Dollar Mechanics](https://joestilllives.github.io/dollar-mechanics-audit/), plus the private repos
+dollar-mechanics-studio, dollar-mechanics-v2 and syr-map-undp-syria (shown without links).
