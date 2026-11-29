@@ -20,6 +20,15 @@ Licensed under the MIT License (see `LICENSE`).
 
 ## More from the lab
 
-The home page also links these project repos:
-[Mula](https://sufisoullabs.github.io/Mula/), [Hachi](https://sufisoullabs.github.io/Hachi/),
-[Sloww](https://github.com/SufiSoulLabs/sloww) and [Blooom](https://sufisoullabs.github.io/Blooom/).
+The home page also links these projects. Each lives in its own repo and publishes to its own path on this domain.
+
+| Project | What it is |
+| --- | --- |
+| [Ripple](https://sufisoullabs.github.io/ripple/) | News hits one company; Ripple finds who else gets hit, across Indian and US stocks, and keeps score of its own calls. Moved out of this repo in Nov 2026. |
+| [Humsufferer](https://sufisoullabs.github.io/Humsufferer/) | A private, offline 90-day taper for stepping away from betting, nicotine, alcohol and other habit loops. |
+| [MŪLA](https://sufisoullabs.github.io/Mula/) | A 7-root framework for high-return farming in India. |
+| [Hachi 3D Studio](https://sufisoullabs.github.io/Hachi/) | A playful 3D studio in the browser. |
+| [Monograph](https://sufisoullabs.github.io/Monograph/) | A life story as a 3D universe: works, ideas and influences. |
+| [Sri Yantra](https://sufisoullabs.github.io/Sri-Yantra-Deep-Dive/) | The sacred geometry in 3D, with its sound field. |
+| [Sloww](https://sufisoullabs.github.io/Sloww/) | A calm thinking studio: brain dumps, a priority mind map and pattern spotting. |
+| [Blooom](https://sufisoullabs.github.io/Blooom/) | A calm goal app: steady streaks, one-tap feeling check-ins and a 28-day rhythm reflection. |
