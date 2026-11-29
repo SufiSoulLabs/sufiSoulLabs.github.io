@@ -204,3 +204,10 @@ Monthly rank corr with next month vs the average company, size groups 1–4, 117
 Delivery up/down and close position stay significant after removing delivery level, trend and volatility (t 4.1, 3.5).
 But added to the 5-seed model: +13.0%/yr → +11.8% (all 7) or +13.0% (best 2; after 2021 11.6 → 10.8). The model
 already captures them through existing features. Not adopted.
+
+### Elections (`elections.py`)
+22 events with data (2 Lok Sabha, 16 state rounds, 2 US presidential, 2 US midterms), 2017–2026; windows of 20 days before, results day, 20 days after, vs all other windows.
+- **Lok Sabha results day** is the only clear effect: average stock −3.4% (z −3.9), mostly 2024's −6.6% surprise, followed by +20% in 20 days. Small companies lagged large by 4.8% in the 20 days before (z −2.2). With 2 events this is a story, not a rule.
+- **State elections:** nothing (all |z| < 1.7).
+- **US elections:** no reliable effect (|z| ≤ 1.5).
+- **Money signal in result months:** national +1.6%/month vs +1.0% otherwise (2 months); state +0.4% vs +1.1% (12 months, t −1.3); US −1.0% (3 months, t −2.0). Too few months to act on; no election rule added.
