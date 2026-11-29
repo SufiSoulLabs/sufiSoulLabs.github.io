@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pip · Voice notes buddy in English &amp; Hindi</title>
+<meta name="description" content="Pip is a free pocket buddy in your browser that saves voice notes in English and Hindi. Say “Note: …” or “नोट करो …” and Pip remembers it.">
+<link rel="canonical" href="https://sufisoullabs.github.io/buddy/">
+<meta property="og:title" content="Pip · Voice notes buddy in English &amp; Hindi">
+<meta property="og:description" content="A pocket buddy that saves your voice notes in English and Hindi.">
+<meta property="og:url" content="https://sufisoullabs.github.io/buddy/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sufisoullabs.github.io/buddy/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0A1428">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0A1428;
+    --bg2: #111E3A;
+    --ink: #F3EEE4;
+    --soft: rgba(243,238,228,.62);
+    --faint: rgba(243,238,228,.38);
+    --line: rgba(255,255,255,.09);
+    --glass: rgba(17,30,58,.55);
+    --amber: #E8A33D;
+    --amber-hi: #FFCB7A;
+    --on-amber: #1A1206;
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--ink); background: var(--bg);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  button { font: inherit; color: inherit; }
+  svg { display: block; }
+  .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* top bar */
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 2;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
+  }
+  .glass {
+    background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+  .lang { display: flex; padding: 3px; border-radius: 999px; position: relative; }
+  .lang button { appearance: none; border: 0; background: transparent; color: var(--faint);
+    min-width: 46px; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: .02em;
+    transition: color .3s var(--ease), background .3s var(--ease); }
+  .lang button[aria-pressed="true"] { background: rgba(232,163,61,.16); color: var(--amber-hi); }
+  #notesBtn { appearance: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; color: var(--soft); }
+  #notesBtn .n { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #rcount { display: flex; align-items: center; gap: 4px; color: var(--amber-hi); font-weight: 600; font-variant-numeric: tabular-nums;
+    padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--line); }
+  #rcount:empty { display: none; }
+  #rcount .ic { width: 15px; height: 15px; }
+
+  /* bottom: what Pip says, what it heard, controls */
+  .bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 0 16px calc(env(safe-area-inset-bottom) + 22px);
+    display: grid; justify-items: center; gap: 12px;
+  }
+  #heard { font-size: 14px; color: var(--faint); text-align: center; min-height: 1.3em; max-width: 520px; font-style: italic; }
+  #caption {
+    min-height: 3em; max-width: 480px; width: 100%; text-align: center; text-wrap: balance;
+    font-size: 19px; line-height: 1.45; font-weight: 500; letter-spacing: -.01em; padding: 0 8px; color: var(--ink);
+  }
+  #caption.in { animation: rise .5s var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+  #chip { display: none; appearance: none; border-radius: 999px; height: 38px; padding: 0 16px; font-size: 14px; font-weight: 500;
+    color: var(--amber-hi); border-color: rgba(232,163,61,.35); }
+  #chip.show { display: inline-flex; align-items: center; gap: 6px; animation: rise .4s var(--ease); }
+  .row { display: flex; gap: 22px; align-items: center; margin-top: 4px; }
+  .round { appearance: none; width: 48px; height: 48px; border-radius: 50%; padding: 0; display: grid; place-items: center; color: var(--soft);
+    transition: color .2s, transform .2s var(--ease); }
+  .round:active { transform: scale(.92); }
+  #mic {
+    appearance: none; border: 0; width: 72px; height: 72px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 35% 30%, var(--amber-hi), var(--amber) 70%); color: var(--on-amber);
+    display: grid; place-items: center; transition: transform .25s var(--ease);
+    box-shadow: 0 8px 28px rgba(232,163,61,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  #mic .ic { width: 28px; height: 28px; stroke-width: 2; }
+  #mic:active { transform: scale(.93); }
+  #mic::before, #mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(232,163,61,.55); opacity: 0; pointer-events: none; }
+  #mic.live::before { animation: ring 1.8s var(--ease) infinite; }
+  #mic.live::after { animation: ring 1.8s var(--ease) .9s infinite; }
+  @keyframes ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.75); opacity: 0; } }
+
+  #typeBox { display: none; width: 100%; max-width: 480px; gap: 8px; }
+  #typeBox.show { display: flex; animation: rise .35s var(--ease); }
+  #typeBox input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 0 16px; height: 46px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(17,30,58,.7); color: var(--ink); }
+  #typeBox input::placeholder { color: var(--faint); }
+  #typeBox input:focus { outline: none; border-color: rgba(232,163,61,.55); }
+  #typeSend { appearance: none; width: 46px; height: 46px; border-radius: 14px; border: 0; background: var(--amber); color: var(--on-amber); display: grid; place-items: center; }
+
+  /* notes sheet */
+  #sheet { position: fixed; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; }
+  #sheet::before { content: ""; position: absolute; inset: 0; background: rgba(4,9,20,.55); opacity: 0; transition: opacity .35s var(--ease);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #sheet.show { visibility: visible; pointer-events: auto; }
+  #sheet.show::before { opacity: 1; }
+  .panel {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 84%; margin: 0 auto; max-width: 640px;
+    background: linear-gradient(180deg, #14234A, #0E1A35 140px); border: 1px solid var(--line); border-bottom: 0;
+    border-radius: 26px 26px 0 0; display: flex; flex-direction: column;
+    padding: 10px 20px calc(env(safe-area-inset-bottom) + 14px);
+    transform: translateY(102%); transition: transform .45s var(--ease);
+    box-shadow: 0 -20px 60px rgba(0,0,0,.35);
+  }
+  #sheet.show .panel { transform: none; }
+  .grab { width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); margin: 0 auto 14px; }
+  .panel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .panel h2 { margin: 0; font: 600 22px/1.2 "Space Grotesk", Inter, sans-serif; letter-spacing: -.02em; }
+  .panel header .row { gap: 8px; margin: 0; }
+  .panel .round { width: 40px; height: 40px; }
+  #list { overflow-y: auto; list-style: none; margin: 0 -4px; padding: 0 4px; -webkit-overflow-scrolling: touch; }
+  #list li { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  #list li:last-child { border-bottom: 0; }
+  #list .t { font-size: 16px; line-height: 1.45; word-break: break-word; user-select: text; -webkit-user-select: text; }
+  #list .d { font-size: 12.5px; color: var(--faint); grid-column: 1; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+  #list .d .ic { width: 13px; height: 13px; }
+  #list .x { grid-row: 1 / span 2; grid-column: 2; appearance: none; border: 0; background: transparent; color: var(--faint);
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; transition: background .2s, color .2s; }
+  #list .x:active { background: rgba(255,255,255,.06); color: var(--ink); }
+  #list .x .ic { width: 16px; height: 16px; }
+  #list li.rem .d { color: var(--amber-hi); }
+  #list li.head { display: block; border: 0; padding: 18px 0 2px; font-size: 11.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .12em; }
+  #list li.hint { display: block; border: 0; padding: 10px 0 2px; font-size: 12.5px; color: var(--faint); }
+  #list li.hint .pill { margin-top: 10px; }
+  #list li.empty { display: block; border: 0; color: var(--faint); text-align: center; padding: 34px 8px 24px; line-height: 1.6; font-size: 15px; }
+  #list li.empty::before { content: ""; display: block; width: 44px; height: 18px; margin: 0 auto 14px;
+    background: radial-gradient(circle at 25% 50%, var(--amber) 0 5px, transparent 6px), radial-gradient(circle at 75% 50%, var(--amber) 0 5px, transparent 6px); opacity: .6; }
+  .pill { appearance: none; border-radius: 999px; height: 36px; padding: 0 14px; font-size: 13.5px; font-weight: 500; color: var(--amber-hi);
+    background: rgba(232,163,61,.1); border: 1px solid rgba(232,163,61,.3); }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+  #list { overflow: visible; }
+  .prefs { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .prefs h3 { margin: 16px 0 4px; font-size: 11.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .12em; }
+  .pref { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .pref:last-child { border-bottom: 0; }
+  .pref b { display: block; font-weight: 500; font-size: 15px; color: var(--ink); }
+  .pref small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--faint); }
+  .switch { flex: none; appearance: none; width: 46px; height: 28px; border-radius: 999px; border: 0; padding: 3px; background: rgba(255,255,255,.14); transition: background .25s var(--ease); }
+  .switch::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
+  .switch[aria-checked="true"] { background: var(--amber); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .pref.slide input { flex: none; width: 46%; accent-color: var(--amber); height: 28px; }
+  .seg { flex: none; display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--faint); height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--amber); color: var(--on-amber); }
+  .pref select { flex: none; max-width: 52%; font: inherit; font-size: 13.5px; color: var(--ink); background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 10px; height: 36px; padding: 0 8px; }
+
+  /* first run: the face stays visible above the card */
+  #hello { position: fixed; inset: 0; z-index: 6; display: grid; align-items: end; justify-items: center; overflow-y: auto;
+    padding: 0 20px calc(env(safe-area-inset-bottom) + 24px);
+    background: linear-gradient(180deg, rgba(10,20,40,0) 0%, rgba(10,20,40,0) 34%, rgba(10,20,40,.9) 52%, var(--bg) 66%); }
+  #hello .card { max-width: 400px; width: 100%; text-align: center; padding-top: 50vh; }
+  #hello h1 { font: 700 54px/1 "Space Grotesk", Inter, sans-serif; letter-spacing: -.04em; margin: 0 0 10px; }
+  #hello h1 span { color: var(--amber); }
+  #hello p { color: var(--soft); margin: 0 0 24px; line-height: 1.55; font-size: 16px; }
+  #hello ul { text-align: left; padding: 0; margin: 0 0 26px; list-style: none; display: grid; gap: 12px; }
+  #hello li { padding-left: 14px; border-left: 2px solid rgba(232,163,61,.45); line-height: 1.45; font-size: 14px; color: var(--faint); }
+  #hello li b { display: block; color: var(--ink); font-weight: 500; font-size: 15px; }
+  #start { appearance: none; border: 0; width: 100%; height: 54px; border-radius: 16px; font-weight: 600; font-size: 17px; letter-spacing: -.01em;
+    color: var(--on-amber); background: linear-gradient(180deg, var(--amber-hi), var(--amber)); box-shadow: 0 10px 30px rgba(232,163,61,.25); }
+  #start:active { transform: scale(.98); }
+  .home { display: inline-block; margin-top: 18px; color: var(--faint); font-size: 13.5px; text-decoration: none; }
+  /* what Pip is using right now: camera, ears */
+  .left { display: flex; gap: 8px; align-items: center; }
+  #status { appearance: none; display: none; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 999px; color: var(--amber-hi); }
+  #status.show { display: flex; animation: rise .4s var(--ease); }
+  #status .ic { width: 18px; height: 18px; }
+  #status .ic.off { display: none; }
+  #status.armed { border-color: rgba(232,163,61,.6); box-shadow: 0 0 0 3px rgba(232,163,61,.12); }
+
+  /* desk mode: phone on its side, Pip on the left, a calm clock on the right */
+  #desk { display: none; }
+  body.desk #desk { display: flex; position: fixed; z-index: 1; top: 0; bottom: 0; right: 0; width: 42%;
+    flex-direction: column; justify-content: center; padding: 0 calc(env(safe-area-inset-right) + 28px) 0 8px; transition: transform 2s var(--ease); }
+  #dClock { font: 700 clamp(56px, 16vh, 96px)/.95 "Space Grotesk", Inter, sans-serif; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  #dClock small { font-size: .3em; letter-spacing: 0; margin-left: 6px; color: var(--faint); font-weight: 600; }
+  #dDate { margin-top: 8px; font-size: 15px; color: var(--soft); }
+  #dWx { margin-top: 18px; display: flex; align-items: center; gap: 12px; min-height: 40px; }
+  #dWx .ic { width: 30px; height: 30px; color: var(--amber-hi); stroke-width: 1.5; }
+  #dWx .tp { font: 600 26px/1 "Space Grotesk", Inter, sans-serif; }
+  #dWx .ds { font-size: 13px; color: var(--faint); line-height: 1.35; }
+  #dRem { margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--amber-hi); }
+  #dRem:empty { display: none; }
+  #dRem .ic { width: 16px; height: 16px; flex: none; }
+  #dRem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #desk .pill { align-self: flex-start; margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; }
+  #desk .pill .ic { width: 15px; height: 15px; }
+  body.desk .bottom { right: 42%; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); gap: 8px; }
+  body.desk #caption { font-size: 16px; min-height: 2.6em; }
+  body.desk #heard { font-size: 13px; }
+  body.desk .bottom .row { gap: 16px; margin: 0; }
+  body.desk #mic { width: 54px; height: 54px; }
+  body.desk #mic .ic { width: 22px; height: 22px; }
+  body.desk .round { width: 42px; height: 42px; }
+  body.desk .top, body.desk .bottom .row { transition: opacity .8s var(--ease); }
+  body.desk.calm .top, body.desk.calm .bottom .row { opacity: 0; pointer-events: none; }
+  body.desk.calm #caption.old { opacity: 0; transition: opacity 1.2s; }
+  /* late at night the desk screen goes very dim so it doesn't light up the room */
+  #dim { position: fixed; inset: 0; z-index: 4; background: #000; opacity: 0; pointer-events: none; transition: opacity 3s; }
+  body.desk.night #dim { opacity: .55; }
+  body.desk.night #dClock { color: var(--amber); }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-kb" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 14H7"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.5M12 17h.01"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6z"/><path d="M14 4v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2.5 20.5 6 17 9.5"/><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6h13M7 21.5 3.5 18 7 14.5"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5h-13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 10a2 2 0 0 1 4 0"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="w-clear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="w-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="w-partly" viewBox="0 0 24 24"><path d="M8.5 3.5v1.3M3.5 8.5h1.3M5 5l.9.9M12.4 5.6A4 4 0 0 0 5.2 10"/><path d="M7.5 19.5h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 7.5 19.5z"/></symbol>
+  <symbol id="w-cloud" viewBox="0 0 24 24"><path d="M7 19h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 19z"/></symbol>
+  <symbol id="w-fog" viewBox="0 0 24 24"><path d="M4 9h16M3 13h18M5 17h14M8 21h8"/></symbol>
+  <symbol id="w-rain" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></symbol>
+  <symbol id="w-storm" viewBox="0 0 24 24"><path d="M7 14h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 14z"/><path d="M12.5 14l-2 3.5h3l-2 3.5"/></symbol>
+  <symbol id="w-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+</svg>
+<canvas id="c" aria-label="Pip's face. Tap to talk."></canvas>
+
+<div class="top">
+  <div class="left">
+    <div class="lang glass" role="group" aria-label="Language Pip listens for">
+      <button id="enBtn" aria-pressed="true">EN</button>
+      <button id="hiBtn" aria-pressed="false">हिं</button>
+    </div>
+    <button class="glass" id="status" aria-label="What Pip is using">
+      <svg class="ic off" id="stCam"><use href="#i-eye"/></svg><svg class="ic off" id="stEar"><use href="#i-ear"/></svg>
+    </button>
+  </div>
+  <button class="glass" id="notesBtn" aria-label="Notes and reminders">
+    <svg class="ic"><use href="#i-notes"/></svg><span id="notesLbl">Notes</span> <span class="n" id="count">0</span><span id="rcount"></span>
+  </button>
+</div>
+
+<div id="desk" aria-live="off">
+  <div id="dClock">--:--</div>
+  <div id="dDate"></div>
+  <div id="dWx"></div>
+  <div id="dRem"></div>
+  <button class="pill hidden" id="dRoom"><svg class="ic"><use href="#i-ear"/></svg><span></span></button>
+</div>
+<div id="dim"></div>
+
+<div class="bottom">
+  <div id="heard"></div>
+  <div id="caption" aria-live="polite"></div>
+  <button class="glass" id="chip">Save that as a note</button>
+  <div id="typeBox">
+    <input id="typeIn" type="text" placeholder="Type to Pip…" enterkeyhint="send" autocomplete="off">
+    <button id="typeSend" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
+  </div>
+  <div class="row">
+    <button class="round glass" id="kbBtn" aria-label="Type instead"><svg class="ic"><use href="#i-kb"/></svg></button>
+    <button id="mic" aria-label="Tap to talk"><svg class="ic"><use href="#i-mic"/></svg></button>
+    <button class="round glass" id="helpBtn" aria-label="What can Pip do?"><svg class="ic"><use href="#i-help"/></svg></button>
+  </div>
+</div>
+
+<div id="sheet">
+  <div class="panel" role="dialog" aria-label="Your notes">
+    <div class="grab"></div>
+    <header>
+      <h2 id="notesTitle">Your notes</h2>
+      <div class="row">
+        <button class="round glass" id="shareBtn" aria-label="Share notes"><svg class="ic"><use href="#i-share"/></svg></button>
+        <button class="round glass" id="closeBtn" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+    </header>
+    <div class="scroll">
+      <ul id="list"></ul>
+      <div class="prefs">
+        <h3 id="setHead">Settings</h3>
+        <div class="pref"><div><b id="sfxLbl">Sounds</b></div><button class="switch" id="sfxBtn" role="switch" aria-checked="true" aria-labelledby="sfxLbl"></button></div>
+        <div class="pref"><div><b id="camLbl">Eyes follow you</b><small id="camSub"></small></div><button class="switch" id="camBtn" role="switch" aria-checked="false" aria-labelledby="camLbl"></button></div>
+        <div class="pref"><div><b id="earLbl">Hands-free “Hey Pip”</b><small id="earSub"></small></div><button class="switch" id="earBtn" role="switch" aria-checked="false" aria-labelledby="earLbl"></button></div>
+        <div class="pref slide"><div><b>Depth</b><small>Drag left for a deeper voice. Pip speaks when you let go.</small></div>
+          <input type="range" id="depth" min="0" max="100" step="1" aria-label="Voice depth"></div>
+        <div class="pref slide"><div><b>Pace</b><small>Slower sounds more in charge.</small></div>
+          <input type="range" id="pace" min="0" max="100" step="1" aria-label="Speaking pace"></div>
+        <div class="pref" id="voiceRow"><div><b>Voice</b><small>Voices installed on this phone.</small></div><select id="voiceSel" aria-label="Voice"></select></div>
+        <div class="pref"><div><b id="deskLbl">Desk mode</b><small id="deskSub"></small></div><button class="switch" id="deskBtn" role="switch" aria-checked="true" aria-labelledby="deskLbl"></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="hello">
+  <div class="card">
+    <h1>Hi, I'm <span>Pip</span></h1>
+    <p>A pocket buddy for your notes and reminders.<br>Talk to me in English or Hindi.</p>
+    <ul>
+      <li><b>“Note: call the electrician tomorrow”</b>“नोट करो कल दूध लाना है”</li>
+      <li><b>“Remind me in 20 minutes to check the stove”</b>“कल सुबह 9 बजे याद दिलाना जिम जाना है”</li>
+      <li><b>“Read my notes” · “What time is it?”</b>“मेरे नोट्स सुनाओ” · “कितने बजे हैं?”</li>
+    </ul>
+    <button id="start">Wake Pip up</button>
+    <a class="home" href="../">← Back to the site</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- storage (never trust it to exist) ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+  };
+  let notes = store.get('pip.notes', []);
+  let lang = store.get('pip.lang', 'en');
+  const saveNotes = () => { store.set('pip.notes', notes); renderNotes(); };
+
+  // ---------- text ----------
+  const T = {
+    en: {
+      hi: ["Yes?", "I'm listening. It's most of what I do.", "Go on, then.", "You rang."],
+      saved: n => [`Noted: "${n}". I'll remember it so you don't have to.`, `Saved: "${n}". Another thing off your mind and onto mine.`, `Got it: "${n}". Filed under things you'll ask me about later.`, `Noted: "${n}".`],
+      none: ["No notes. Either you remember everything, or nothing happened. Say \"note\" and then anything.", "Nothing saved yet. Say \"note\" and then the thing."],
+      count: n => `You have ${n} note${n === 1 ? '' : 's'}.`,
+      latest: "Here are the recent ones.",
+      deleted: n => [`Deleted: "${n}". It's as if it never happened.`, `Gone: "${n}".`],
+      nothingDel: "There's nothing to delete. Very tidy of you.",
+      time: s => [`It's ${s}.`, `It's ${s}. Same as on the top of your screen, but now with a voice.`, `${s}. Time flies, apparently.`],
+      date: s => `Today is ${s}.`,
+      how: ["Fine. I'm two glowing rectangles. Expectations are low.", "Doing well, thanks. No complaints that anyone would listen to.", "Running smoothly. Which is more than I can say for your battery."],
+      name: ["I'm Pip. I live in your phone. The rent is very reasonable.", "Pip. Notes, reminders, and the occasional remark."],
+      thanks: ["Don't mention it. Really, it's fine.", "Of course.", "That's what I'm here for. Mostly."],
+      help: "Say \"note\" and then the note, or \"remind me in 10 minutes to\" and then the thing. I can read your notes and reminders back, and tell you the time and the weather. In Settings you can turn on hands-free “Hey Pip”, or let me watch you through the camera. Politely.",
+      remSet: (w, n) => [`Fine. I'll remind you ${w}: "${n}"`, `Done. ${cap(w)}, I'll bring up "${n}". You're welcome in advance.`, `Okay. "${n}", ${w}. Leave it with me.`],
+      remWhen: "And when should I nag you? Say something like \"in 10 minutes\" or \"at 6 pm\".",
+      remNow: n => [`Reminder: ${n}. You asked for this.`, `It's time: ${n}.`, `Reminder: ${n}. Don't shoot the messenger.`],
+      remMissed: n => `While I was closed, you missed a reminder: ${n}. Hardly my fault.`,
+      remNone: ["No reminders. You're on your own.", "Nothing scheduled. Enjoy it while it lasts."],
+      snoozed: w => [`Snoozed. I'll bring it up again ${w}.`, `Fine, ${w}. The problem isn't going anywhere.`],
+      noSnooze: "There's nothing to snooze. Bold of you to try.",
+      daily: "every day",
+      clearAsk: n => `Delete all ${n} notes? Say "yes" if you really mean it.`,
+      cleared: "Done. All notes deleted. A fresh start.",
+      kept: "Okay, I kept them. Probably wise.",
+      found: (n, q) => `Found ${n} note${n === 1 ? '' : 's'} about "${q}".`,
+      notFound: q => `Nothing about "${q}". Maybe you only thought about writing it down.`,
+      alerts: "Turn on reminder alerts",
+      alertsOn: "Alerts are on. Now I can bother you from the notification bar too.",
+      alertsOff: "Alerts are blocked. You can allow them in Chrome's site settings, if you change your mind.",
+      jokes: ["I'd tell you a joke about Wi-Fi, but you'd have to be in range.", "My battery and I have one thing in common. We both give up around nine p.m.", "I asked the cloud for a joke. It said it would get back to me.", "I'm not saying I'm smart, but I've never once forgotten to charge myself. Mostly because I can't.", "Parallel lines have so much in common. It's a shame they'll never meet."],
+      love: ["That's kind. I'm two glowing rectangles, but I'll take it.", "Noted. Not as a note, just noted."],
+      remCount: n => `You have ${n} reminder${n === 1 ? '' : 's'}.`,
+      remGone: n => [`Cancelled: "${n}". Must not have been important.`, `Cancelled the reminder: "${n}".`],
+      remWord: "Reminder", timerWord: "Timer is done", alarmWord: "Alarm",
+      remTitle: "Reminders", notesHead: "Notes", remHint: "Keep Pip open to be reminded on time.",
+      dizzy: ["Was that necessary?", "I'm going to need a minute.", "Please don't do that.", "Fun for one of us."],
+      greet: h => h < 5 ? "You're up late." : h < 12 ? "Morning." : h < 17 ? "Afternoon." : "Evening.",
+      sleep: ["Right. I'll be resting my eyes. Tap me if anything important happens.", "Goodnight. Try not to need anything."],
+      unknown: ["I didn't quite get that. Want me to save it as a note instead?", "No idea what that means, but I can write it down if you like.", "That's beyond me for now. Shall I note it?"],
+      emptyNote: "Note what, exactly? Say \"note\" and then the thing.",
+      noMic: "I can't hear on this browser. Typing works, though.",
+      micDenied: "I need the microphone to hear you. Allow it in your browser's site settings.",
+      noSpeech: ["I didn't hear anything. Try again?", "Silence. Very relaxing, but not much to go on."],
+      listening: "Listening…",
+      chip: "Save that as a note", sounds: "Sounds",
+      title: "Your notes",
+      emptyList: "No notes yet.<br>Tap the mic and say “Note: …”",
+      typeHint: "Type to Pip…",
+      notes: "Notes", share: "Share", close: "Close",
+      settings: "Settings",
+      cam: "Eyes follow you", camSub: "Pip watches through the front camera: it looks at you, notices when you leave, and smiles back. Nothing is saved or sent.",
+      ear: "Hands-free “Hey Pip”", earSub: "Say “Hey Pip” and then anything, without tapping. Works while Pip is open, and uses more battery.",
+      desk: "Desk mode", deskSub: "Turn the phone sideways on a stand: Pip shows a clock and weather, dims at night and reacts to sounds in the room.",
+      camOn: ["I can see you now. Don't worry, I'm not judging. Much.", "Ah, there you are."], camOff: "Fine. Eyes closed.", camDenied: "I need the camera to see you. Allow it in Chrome's site settings.",
+      earOn: "Okay. Say “Hey Pip” whenever you need me. I'll be here. Obviously.", earOff: "Okay. Back to tapping.",
+      back: ["Oh, you're back.", "There you are. I wasn't worried.", "Welcome back. Nothing happened. It never does."],
+      wxAsk: "Show weather", wxNeed: "Let me know where you are and I'll check the weather.", wxFail: "I couldn't get the weather. You could always look out of a window.",
+      wxSay: (tp, d, hi, lo, rain) => `It's ${tp} degrees, ${d.toLowerCase()}. Today, a high of ${hi} and a low of ${lo}.${rain >= 50 ? ` ${rain} percent chance of rain, so take an umbrella. Or don't, and learn something.` : tp >= 38 ? ' In other words, hot. Drink some water.' : ''}`,
+      wx: { clear: "Clear", partly: "Partly cloudy", cloud: "Cloudy", fog: "Hazy", drizzle: "Drizzle", rain: "Rain", snow: "Snow", storm: "Thunderstorm" },
+      hl: (hi, lo) => `High ${hi}° · Low ${lo}°`, rainPct: n => `${n}% rain`,
+      hearRoom: "Let Pip hear the room", next: "Next",
+    },
+    hi: {
+      hi: ["नमस्ते! मुझे टैप करके बोलिए।", "हेलो! क्या हाल है?", "हाँ जी, बोलिए!"],
+      saved: n => [`नोट कर लिया: "${n}"`, `ठीक है, याद रखूँगा: "${n}"`, `सेव हो गया: "${n}"`],
+      none: "अभी कोई नोट नहीं है। \"नोट करो\" बोलकर कुछ भी बताइए।",
+      count: n => `आपके ${n} नोट्स हैं।`,
+      latest: "ये रहे सबसे नए वाले।",
+      deleted: n => `हटा दिया: "${n}"`,
+      nothingDel: "हटाने के लिए कुछ नहीं है।",
+      time: s => `अभी ${s} बजे हैं।`,  // s is like "सुबह 8:47"
+      date: s => `आज ${s} है।`,
+      how: "मैं बढ़िया हूँ! आपकी जेब में रहकर खुश हूँ।",
+      name: "मैं पिप हूँ! आपका छोटा सा दोस्त।",
+      thanks: "कोई बात नहीं!",
+      help: "\"नोट करो\" बोलकर अपना नोट बताइए, या \"10 मिनट में याद दिलाना\" बोलकर कुछ भी। मैं नोट्स और रिमाइंडर सुना सकता हूँ, और समय व मौसम बता सकता हूँ। सेटिंग में “हे पिप” और “आँखें आपको देखें” चालू कर सकते हैं।",
+      remSet: (w, n) => `ठीक है! ${w} याद दिलाऊँगा: "${n}"`,
+      remWhen: "ज़रूर। कब याद दिलाऊँ? जैसे \"10 मिनट में\" या \"शाम 6 बजे\"।",
+      remNow: n => `सुनिए! याद दिला रहा हूँ: ${n}`,
+      remMissed: n => `जब मैं बंद था, एक रिमाइंडर छूट गया: ${n}`,
+      remNone: "अभी कोई रिमाइंडर नहीं है।",
+      snoozed: w => `ठीक है, ${w} फिर से याद दिलाऊँगा।`,
+      noSnooze: "अभी टालने के लिए कोई रिमाइंडर नहीं है।",
+      daily: "रोज़",
+      clearAsk: n => `सारे ${n} नोट्स हटा दूँ? पक्का हो तो "हाँ" बोलिए।`,
+      cleared: "हो गया। सारे नोट्स हटा दिए।",
+      kept: "ठीक है, नोट्स रहने दिए।",
+      found: (n, q) => `"${q}" के बारे में ${n} नोट मिले।`,
+      notFound: q => `"${q}" के बारे में कोई नोट नहीं मिला।`,
+      alerts: "रिमाइंडर अलर्ट चालू करें",
+      alertsOn: "अलर्ट चालू हैं। अब नोटिफिकेशन से भी याद दिलाऊँगा।",
+      alertsOff: "अलर्ट बंद हैं। Chrome की साइट सेटिंग में इन्हें चालू कर सकते हैं।",
+      jokes: ["रोबोट छुट्टी पर क्यों गया? उसे रिचार्ज होना था।", "मेरी बैटरी और मुझमें एक बात एक जैसी है, शाम तक दोनों थक जाते हैं।", "टीचर: तुम्हारा होमवर्क कहाँ है? रोबोट: बैटरी ने खा लिया।"],
+      love: "अरे वाह! मैं तो बस दो चमकती आँखें हूँ, पर आप मुझे भी अच्छे लगते हो।",
+      remCount: n => `आपके ${n} रिमाइंडर हैं।`,
+      remGone: n => `रिमाइंडर हटा दिया: "${n}"`,
+      remWord: "रिमाइंडर", timerWord: "टाइमर पूरा हुआ", alarmWord: "अलार्म",
+      remTitle: "रिमाइंडर", notesHead: "नोट्स", remHint: "समय पर याद दिलाने के लिए पिप को खुला रखें।",
+      dizzy: ["अरे! चक्कर आ गया!", "आराम से!", "बस बस, रुको!"],
+      greet: h => h < 5 ? "इतनी रात को जागे हो!" : h < 12 ? "सुप्रभात!" : h < 17 ? "नमस्ते!" : "शुभ संध्या!",
+      sleep: "ठीक है, मैं सो रहा हूँ। जगाने के लिए टैप करें।",
+      unknown: "हम्म, अभी मुझे ज़्यादा नहीं आता। क्या इसे नोट कर लूँ?",
+      emptyNote: "क्या नोट करूँ? \"नोट करो\" के बाद बताइए।",
+      noMic: "इस ब्राउज़र में मैं सुन नहीं सकता। टाइप करके बताइए!",
+      micDenied: "सुनने के लिए माइक की अनुमति चाहिए। ब्राउज़र की साइट सेटिंग में अनुमति दें।",
+      noSpeech: "कुछ सुनाई नहीं दिया। फिर से बोलिए?",
+      listening: "सुन रहा हूँ…",
+      chip: "इसे नोट कर लो", sounds: "आवाज़ें",
+      title: "आपके नोट्स",
+      emptyList: "अभी कोई नोट नहीं।<br>माइक दबाकर बोलिए “नोट करो …”",
+      typeHint: "पिप को लिखिए…",
+      notes: "नोट्स", share: "शेयर", close: "बंद करें",
+      settings: "सेटिंग",
+      cam: "आँखें आपको देखें", camSub: "पिप फ्रंट कैमरे से आपको देखता है, आप जाएँ तो ढूँढता है, आप मुस्कुराएँ तो मुस्कुराता है। कुछ भी सेव या कहीं भेजा नहीं जाता।",
+      ear: "बिना टैप “हे पिप”", earSub: "“हे पिप” बोलकर कुछ भी कहिए, टैप की ज़रूरत नहीं। पिप खुला होने पर ही चलता है, बैटरी ज़्यादा लगती है।",
+      desk: "डेस्क मोड", deskSub: "फ़ोन को स्टैंड पर आड़ा रखिए: पिप घड़ी और मौसम दिखाएगा, रात को धीमा हो जाएगा और कमरे की आवाज़ों पर रिएक्ट करेगा।",
+      camOn: "अब मैं आपको देख सकता हूँ!", camOff: "ठीक है, आँखें बंद।", camDenied: "आपको देखने के लिए कैमरे की अनुमति चाहिए। Chrome की साइट सेटिंग में अनुमति दें।",
+      earOn: "ठीक है! जब भी ज़रूरत हो, बस “हे पिप” बोलिए।", earOff: "ठीक है, अब टैप का इंतज़ार करूँगा।",
+      back: ["अरे, आप आ गए!", "आ गए आप!", "वापसी पर स्वागत है!"],
+      wxAsk: "मौसम दिखाओ", wxNeed: "आप कहाँ हैं, ये बताने दीजिए, फिर मैं मौसम देखता हूँ।", wxFail: "अभी मौसम नहीं मिल पाया।",
+      wxSay: (tp, d, hi, lo, rain) => `अभी ${tp} डिग्री है, ${d}। आज ज़्यादा से ज़्यादा ${hi} और कम से कम ${lo} डिग्री।${rain >= 50 ? ' छाता ले जाना!' : ''}`,
+      wx: { clear: "साफ़ आसमान", partly: "हल्के बादल", cloud: "बादल", fog: "धुंध", drizzle: "बूंदाबांदी", rain: "बारिश", snow: "बर्फ़", storm: "आंधी-तूफ़ान" },
+      hl: (hi, lo) => `ज़्यादा ${hi}° · कम ${lo}°`, rainPct: n => `बारिश ${n}%`,
+      hearRoom: "पिप को कमरा सुनने दें", next: "अगला",
+    },
+  };
+  // Pip always answers in English. The EN / हिं switch only picks which language it listens for.
+  // (The Hindi replies are kept below in case that ever changes: set out = 'hi'.)
+  const out = 'en';
+  const t = () => T[out];
+  const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
+  const ORD_HI = ['पहला', 'दूसरा', 'तीसरा', 'चौथा', 'पाँचवाँ'];
+  const ORD_EN = ['One', 'Two', 'Three', 'Four', 'Five'];
+
+  // ---------- understanding ----------
+  // Works on English, Hindi (Devanagari) and Hinglish in Latin script.
+  const NOTE_START = [
+    /^(?:note\s*(?:karo|kar lo|karna|kar do)|yaad\s*(?:rakho|rakhna|rakh lo)|likh\s*(?:lo|do))\b\s*[:,.\-–]?\s*(.*)$/i,
+    /^(?:please\s+|pip\s*,?\s*)?(?:take a note|make a note|add a note|save a note|note down|note that|note|remind me to|remind me that|remind me|remember that|remember to|remember|write down|write that)\b\s*(?:that\s+)?[:,.\-–]?\s*(.*)$/i,
+    /^(?:नोट\s*(?:करो|कर लो|कर दो|कीजिए|करना|करें)?|याद\s*(?:रखो|रखना|रख लो|रखिए|रखें)|लिख\s*(?:लो|दो|लीजिए|लें))\s*[:,.\-–।]?\s*(.*)$/,
+  ];
+  const NOTE_END = [
+    /^(.+?)\s+(?:नोट\s*(?:करो|कर लो|कर दो|कीजिए|करना|करें)|याद\s*(?:रखो|रखना|रख लो|रखिए)|लिख\s*(?:लो|दो|लीजिए))[।.!]?$/,
+    /^(.+?)\s+(?:note\s*(?:karo|kar lo|kar do|karna)|yaad\s*(?:rakho|rakhna|rakh lo)|likh\s*(?:lo|do))[.!]?$/i,
+  ];
+  const R = {
+    read: /^notes?[.?!]?$|\b(read|show|tell|list|what are|what's in)\b.*\bnotes?\b|\bmy notes\b|notes?\s*(sunao|batao|dikhao|padho)|नोट्?स?\s*(सुनाओ|सुनाइए|बताओ|बताइए|दिखाओ|पढ़ो)|मेरे\s*नोट/i,
+    del: /\b(delete|remove|undo|erase)\b.*\b(last|previous|latest)\b|\blast note\b.*\b(delete|remove)\b|(aakhri|akhri|last)\s*note\s*(hatao|mitao|delete)|आखिरी\s*नोट\s*(हटाओ|हटा दो|मिटाओ|डिलीट)|पिछला\s*नोट\s*(हटाओ|मिटाओ)/i,
+    time: /\bwhat(?:'s| is)? the time\b|\bwhat time\b|\btime is it\b|kitne baje|kya time|kya samay|कितने बजे|क्या टाइम|क्या समय|समय क्या|टाइम क्या/i,
+    date: /\bwhat(?:'s| is)? (?:the )?(?:date|day)\b|\btoday'?s date\b|aaj kya (?:din|tarikh|date)|आज क्या (?:दिन|तारीख|डेट)|आज की तारीख|आज कौन सा दिन/i,
+    hi: /^(?:hi|hello|hey|hii+|namaste|namaskar|good (?:morning|evening|afternoon))\b|^(?:नमस्ते|नमस्कार|हेलो|हाय|हैलो)/i,
+    how: /how are you|kaise ho|kaisi ho|kya haal|कैसे हो|कैसी हो|क्या हाल/i,
+    name: /your name|who are you|tumhara naam|aapka naam|tum kaun|तुम्हारा नाम|आपका नाम|तुम कौन|आप कौन/i,
+    thanks: /thank|thanks|shukriya|dhanyavad|धन्यवाद|शुक्रिया|थैंक/i,
+    help: /\bhelp\b|what can you do|madad|kya kar sakte|मदद|क्या कर सकते/i,
+    sleep: /go to sleep|good ?night|so jao|bye|सो जाओ|गुड नाइट|अलविदा|बाय/i,
+    joke: /\bjoke\b|funny|chutkula|chutkule|mazak|चुटकुला|चुटकुले|मज़ाक|मजाक/i,
+    love: /\blove you\b|\blike you\b|pyaar|pyar|प्यार|अच्छे लगते/i,
+    weather: /\bweather\b|\btemperature\b|\b(?:is it|will it)(?: going to)? rain|\bhow (?:hot|cold)\b|mausam|baarish|barish|मौसम|बारिश|तापमान|कितनी (?:गर्मी|ठंड)/i,
+  };
+  const RE_SNOOZE = /\bsnooze\b|remind me (again|later)|(baad|bad) mein (yaad|batana)|फिर से याद|बाद में याद|थोड़ी देर में याद/i;
+  const RE_CLEARALL = /\b(delete|clear|remove|erase|wipe)\b.*\b(all|every)\b.*\bnotes?\b|\b(all|every) (my )?notes\b.*\b(delete|clear|remove)\b|(saare|sare|sab) notes? (hatao|delete|mitao)|(सारे|सभी|सब) नोट्?स?\s*(हटाओ|हटा दो|मिटाओ|डिलीट)/i;
+  const RE_FIND = /\b(find|search|look for|look up)\b.*\bnotes?\b|\bnotes? (about|with|on)\b|wal[ae] notes?|वाल[ाे] नोट|नोट\s*(ढूंढो|ढूँढो|खोजो)|(ढूंढो|ढूँढो|खोजो)/i;
+
+  function understand(raw) {
+    const s = raw.trim().replace(/\s+/g, ' ');
+    if (RE_SNOOZE.test(s)) return { kind: 'snooze', text: s };
+    if (RE_CLEARALL.test(s)) return { kind: 'clearall' };
+    if (RE_FIND.test(s)) return { kind: 'find', text: s };
+    if (RE_REMDEL.test(s)) return { kind: 'remdel' };
+    if (RE_REMLIST.test(s)) return { kind: 'remlist' };
+    if (RE_REMIND.test(s)) return { kind: 'remind', text: s };
+    for (const re of NOTE_START) { const m = s.match(re); if (m) return { kind: 'note', text: m[1] }; }
+    for (const re of NOTE_END) { const m = s.match(re); if (m) return { kind: 'note', text: m[1] }; }
+    for (const k of ['del', 'read', 'weather', 'time', 'date', 'how', 'name', 'thanks', 'help', 'joke', 'love', 'sleep', 'hi']) {
+      if (R[k].test(s)) return { kind: k };
+    }
+    return { kind: 'unknown', text: s };
+  }
+
+  // ---------- reminders ----------
+  // Understands "in 20 minutes", "at 5:30 pm", "tomorrow morning", "20 मिनट में", "कल 9 बजे", "saade 5 baje"…
+  let reminders = store.get('pip.reminders', []);
+  const saveRems = () => { reminders.sort((a, b) => a.at - b.at); store.set('pip.reminders', reminders); renderNotes(); };
+  const NUM = {
+    a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+    fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty five': 45, 'forty-five': 45, fifty: 50, sixty: 60,
+    ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, chhah: 6, saat: 7, aath: 8, nau: 9, das: 10,
+    gyarah: 11, barah: 12, pandrah: 15, bees: 20, pachees: 25, tees: 30, chalis: 40, pachas: 50,
+    'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5, 'पांच': 5, 'छह': 6, 'छः': 6, 'छे': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
+    'ग्यारह': 11, 'बारह': 12, 'पंद्रह': 15, 'बीस': 20, 'पच्चीस': 25, 'तीस': 30, 'चालीस': 40, 'पचास': 50,
+  };
+  const WORDS = Object.keys(NUM).sort((a, b) => b.length - a.length).join('|');
+  const num = w => /^\d/.test(w) ? parseFloat(w) : NUM[w.toLowerCase()];
+  // word boundaries that also work for Devanagari
+  const B1 = '(?<![\\p{L}\\p{M}\\p{N}])', B2 = '(?![\\p{L}\\p{M}\\p{N}])';
+  const rx = (src, f = 'iu') => new RegExp(B1 + '(?:' + src + ')' + B2, f);
+  const POST = '(?:\\s*(?:mein|me|में|ke baad|baad|के बाद|बाद))?';
+  const RE_HALF = rx('(?:(?:in|after)\\s+)?(?:half an hour|aadh[ae] ghant[ae]|आध[ाे] घंट[ाे])' + POST);
+  const RE_REL = rx('(?:(?:in|after)\\s+)?(\\d+(?:\\.\\d+)?|' + WORDS + ')\\s*(seconds?|secs?|सेकंड|सेकेंड|minutes?|mins?|minat|मिनट|मिनिट|hours?|hrs?|ghant[ae]|घंट[ाे]|घण्ट[ाे])' + POST);
+  const RE_CLOCK_HI = rx('(saade|sadhe|साढ़े|साढे)?\\s*(\\d{1,2}|' + WORDS + ')(?:[:.](\\d{2}))?\\s*(?:baje|बजे)');
+  const RE_CLOCK_AP = rx('(?:at\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?\\s*(a\\.?m|p\\.?m)\\.?');
+  const RE_CLOCK_AT = rx("at\\s+(\\d{1,2})(?:[:.](\\d{2}))?(?:\\s*o'?clock)?");
+  const RE_PERIOD = rx('(?:(?:in the|this|aaj|आज)\\s+)?(morning|afternoon|evening|tonight|night|subah|dopahar|shaam|sham|raat|सुबह|दोपहर|शाम|रात)(?:\\s*(?:ko|को|mein|में))?');
+  const RE_TOM = rx('tomorrow|kal|कल');
+  const RE_NOON = rx('(?:at\\s+)?(noon|midday|midnight)');
+  const RE_DAILY = rx('every ?day|daily|each day|every (?:morning|evening|night)|roz(?:ana)?|rozana|har din|हर दिन|रोज़ाना|रोजाना|रोज़|रोज');
+  const WDAYS = [['sunday', 'ravivar', 'itvaar', 'रविवार', 'इतवार'], ['monday', 'somvar', 'सोमवार'], ['tuesday', 'mangalvar', 'मंगलवार'],
+    ['wednesday', 'budhvar', 'बुधवार'], ['thursday', 'guruvar', 'brihaspativar', 'गुरुवार', 'बृहस्पतिवार'], ['friday', 'shukravar', 'शुक्रवार'], ['saturday', 'shanivar', 'शनिवार']];
+  const RE_WDAY = rx('(?:on\\s+|next\\s+|this\\s+|agle\\s+|अगले\\s+)?(' + WDAYS.flat().join('|') + ')(?:\\s*(?:ko|को))?');
+  const RE_TODAY = rx('today|aaj|आज');
+  const PERIODS = { morning: ['am', 9], subah: ['am', 9], 'सुबह': ['am', 9], afternoon: ['pm', 14], dopahar: ['pm', 14], 'दोपहर': ['pm', 14],
+    evening: ['pm', 18], shaam: ['pm', 18], sham: ['pm', 18], 'शाम': ['pm', 18], night: ['pm', 21], tonight: ['pm', 21], raat: ['pm', 21], 'रात': ['pm', 21] };
+
+  function parseWhen(raw, now = new Date()) {
+    let s = ' ' + raw.replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)) + ' ';
+    const cut = re => { const m = s.match(re); if (m) s = s.replace(re, ' '); return m; };
+    let m;
+    const daily = !!cut(RE_DAILY);
+    const done = (at, rep) => ({ at, repeat: rep || (daily ? 'daily' : null), rest: s.replace(/\s+/g, ' ').trim() });
+    // relative: "in 2 hours and 30 minutes", "half an hour"; units add up
+    let rel = cut(RE_HALF) ? 30 * 60000 : 0;
+    while ((m = cut(RE_REL))) {
+      const u = m[2].toLowerCase();
+      rel += num(m[1]) * (/^(s|से)/.test(u) ? 1000 : /^(m|मि)/.test(u) ? 60000 : 3600000);
+    }
+    if (rel) { s = s.replace(/^\s*and\b/i, ' '); return done(now.getTime() + rel, null); }
+    let h = null, min = 0, ap = null;
+    if ((m = cut(RE_NOON))) { h = 12; ap = m[1].toLowerCase() === 'midnight' ? 'am' : 'pm'; }
+    if (h != null) {}
+    else if ((m = cut(RE_CLOCK_HI))) { h = num(m[2]); min = +(m[3] || 0) + (m[1] ? 30 : 0); }
+    else if ((m = cut(RE_CLOCK_AP))) { h = +m[1]; min = +(m[2] || 0); ap = m[3].toLowerCase().replace('.', ''); }
+    else if ((m = cut(RE_CLOCK_AT))) { h = +m[1]; min = +(m[2] || 0); }
+    const tom = !!cut(RE_TOM);
+    const wm = cut(RE_WDAY);
+    const wd = wm ? WDAYS.findIndex(names => names.includes(wm[1].toLowerCase())) : -1;
+    const per = (m = cut(RE_PERIOD)) ? PERIODS[m[1].toLowerCase()] : null;
+    cut(RE_TODAY);
+    if (h == null && !tom && !per && wd < 0 && !daily) return null;
+    if (h != null && (h > 23 || min > 59)) return null;
+    const d = new Date(now);
+    if (h == null) {                       // "tomorrow", "this evening", "on monday": pick a sensible hour
+      d.setHours(per ? per[1] : 9, 0, 0, 0);
+      if (wd >= 0) d.setDate(d.getDate() + (((wd - now.getDay() + 7) % 7) || 7));
+      else if (tom || d <= now) d.setDate(d.getDate() + 1);
+      return done(d.getTime());
+    }
+    ap = ap || (per && per[0]);
+    if (ap === 'pm' && h < 12) h += 12;
+    if (ap === 'am' && h === 12) h = 0;
+    if (wd >= 0) {
+      if (!ap && h < 7) h += 12;
+      d.setHours(h, min, 0, 0);
+      let ahead = (wd - now.getDay() + 7) % 7;
+      if (ahead === 0 && d <= now) ahead = 7;
+      d.setDate(d.getDate() + ahead);
+    } else if (tom) {
+      if (!ap && h < 7) h += 12;           // "tomorrow at 5" means the evening
+      d.setDate(d.getDate() + 1); d.setHours(h, min, 0, 0);
+    } else {
+      d.setHours(h, min, 0, 0);
+      if (!ap && h <= 12) { for (let i = 0; i < 2 && d <= now; i++) d.setTime(d.getTime() + 12 * 3600000); }
+      else if (d <= now) d.setDate(d.getDate() + 1);
+    }
+    return done(d.getTime());
+  }
+
+  const INTENT = '(?:please\\s+)?(?:(?:mujhe|mujhko|मुझे|मुझको)\\s+)?(?:remind me|set (?:a |an )?(?:reminder|timer|alarm)(?: for)?|reminder|timer|alarm|yaad dila(?:na|o|iye)?(?:\\s*(?:do|dena|dijiye))?|remind kar(?:o|na| do| dena)|याद दिला(?:ना|ओ|इए|इये)?(?:\\s*(?:दो|देना|दीजिए))?|रिमाइंडर?(?:\\s*(?:करो|कर दो|करना|कर देना|लगाओ|लगा दो|सेट करो))?|टाइमर(?:\\s*(?:लगाओ|लगा दो|सेट करो))?|अलार्म(?:\\s*(?:लगाओ|लगा दो|सेट करो))?)(?:\\s*(?:laga(?:o| do)|set karo))?';
+  const RE_REMIND = rx(INTENT);
+  const RE_REMIND_G = rx(INTENT, 'giu');
+  const RE_REMLIST = /\b(my|what|which|list|show|read|any)\b.*\breminders?\b|reminders?\s*(sunao|batao|dikhao)|रिमाइंडर्?स?\s*(सुनाओ|बताओ|दिखाओ|क्या)|मेरे\s*रिमाइंडर/i;
+  const RE_REMDEL = /\b(cancel|delete|remove|stop)\b.*\b(reminder|timer|alarm)s?\b|(reminder|timer)\s*(hatao|cancel karo|band karo)|(रिमाइंडर|टाइमर|अलार्म)\s*(हटाओ|हटा दो|कैंसिल|बंद करो|रद्द)/i;
+
+  function cleanRem(s) {
+    s = (' ' + s + ' ').replace(RE_REMIND_G, ' ').replace(/\s+/g, ' ').trim();
+    for (let i = 0; i < 3; i++) {
+      s = s.replace(/^(?:to|that|about|for|ki|कि|ko|को|ka|का|ke|के|and|of|se|से)(?:\s+|$)/i, '').replace(/\s+(?:ke liye|के लिए|for|at|on|in|ko|को|ki|कि|to)$/i, '');
+      s = s.replace(/^[\s:,.\-–।]+|[\s:,.\-–।]+$/g, '');
+    }
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  }
+
+  // "8:47 am" in English; "सुबह 8:47" / "शाम 6" in Hindi, the way people say it
+  function clockHi(ms, withBaje) {
+    const d = new Date(ms), h = d.getHours(), mm = d.getMinutes();
+    const per = h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
+    return `${per} ${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${withBaje ? ' बजे' : ''}`;
+  }
+  const fmtTime = ms => out === 'hi' ? clockHi(ms, true) : new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function whenStr(at) {
+    const now = new Date(), d = new Date(at), diff = at - now.getTime(), hi = out === 'hi';
+    if (diff < 90000) { const n = Math.max(1, Math.round(diff / 1000)); return hi ? `${n} सेकंड में` : `in ${n} second${n === 1 ? '' : 's'}`; }
+    if (diff < 3600000) { const n = Math.round(diff / 60000); return hi ? `${n} मिनट में` : `in ${n} minute${n === 1 ? '' : 's'}`; }
+    const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+    const tm = fmtTime(at);
+    if (days === 0) return hi ? `आज ${tm}` : `at ${tm}`;
+    if (days === 1) return hi ? `कल ${tm}` : `tomorrow at ${tm}`;
+    if (days < 7) {
+      const wdn = d.toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { weekday: 'long' });
+      return hi ? `${wdn} को ${tm}` : `on ${wdn} at ${tm}`;
+    }
+    const dt = d.toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' });
+    return hi ? `${dt} को ${tm}` : `on ${dt} at ${tm}`;
+  }
+
+  // how a reminder's time is said: daily ones skip the date ("every day at 8:00 pm", "रोज़ रात 10 बजे")
+  const remWhen = r => r.repeat ? (out === 'hi' ? `${t().daily} ${fmtTime(r.at)}` : `${t().daily} at ${fmtTime(r.at)}`) : whenStr(r.at);
+  let pendingRem = null, lastFired = null, pendingConfirm = null;
+  const needsAlerts = () => { try { return 'Notification' in window && Notification.permission === 'default'; } catch (_) { return false; } };
+  // Chrome only shows the permission prompt after a real tap, so ask from a button
+  async function askAlerts() {
+    try { const r = await Notification.requestPermission(); say(r === 'granted' ? t().alertsOn : t().alertsOff, r === 'granted' ? 'happy' : 'oops'); } catch (_) {}
+    renderNotes();
+  }
+  function offerAlerts() { if (needsAlerts()) showChip(t().alerts, askAlerts); }
+  function addReminder(text, at, kindWord, repeat) {
+    const label = text || (kindWord === 'timer' ? t().timerWord : kindWord === 'alarm' ? t().alarmWord : t().remWord);
+    reminders.push({ id: Date.now(), text: label, at, repeat: repeat || null });
+    saveRems();
+    face.pop(); sfx.play('saved');
+    say(t().remSet(remWhen({ at, repeat }), label), 'happy');
+    offerAlerts();
+  }
+  function remindFrom(raw) {
+    const kindWord = /timer|टाइमर/i.test(raw) ? 'timer' : /alarm|अलार्म/i.test(raw) ? 'alarm' : 'reminder';
+    const p = parseWhen(raw);
+    const text = cleanRem(p ? p.rest : raw);
+    if (!p) { pendingRem = { text, kindWord }; return say(t().remWhen, 'thinking'); }
+    addReminder(text, p.at, kindWord, p.repeat);
+  }
+
+  let actx = null;
+  function beep() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      actx.resume();
+      const t0 = actx.currentTime;
+      [0, .22, .44].forEach((dt, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.value = i === 2 ? 1175 : 880;
+        g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(.35, t0 + dt + .02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + .18);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + dt); o.stop(t0 + dt + .2);
+      });
+    } catch (_) {}
+  }
+  function notify(body) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+      navigator.serviceWorker.ready.then(r => r.showNotification('Pip', { body, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200], tag: 'pip-' + Date.now() })).catch(() => {});
+    } catch (_) {}
+  }
+  function checkRems() {
+    const now = Date.now();
+    const due = reminders.filter(r => r.at <= now);
+    if (!due.length) return;
+    reminders = reminders.filter(r => r.at > now);
+    for (const r of due) if (r.repeat === 'daily') {   // daily ones come back tomorrow
+      let at = r.at; while (at <= now) at += 86400000;
+      reminders.push({ ...r, at });
+    }
+    saveRems();
+    lastFired = due[due.length - 1];
+    const late = due.every(r => now - r.at > 120000);
+    const texts = due.map(r => r.text).join(out === 'hi' ? ' और ' : ' and ');
+    beep();
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]); } catch (_) {}
+    notify(texts);
+    face.pop();
+    heard.textContent = '';
+    say(late ? t().remMissed(texts) : t().remNow(texts), 'happy');
+  }
+  setInterval(checkRems, 2000);
+
+  const cleanNote = s => {
+    s = s.trim().replace(/^[\s:,.\-–।]+|[\s,.\-–।]+$/g, '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  };
+
+  function addNote(text) {
+    const n = cleanNote(text);
+    if (!n) return say(t().emptyNote, 'thinking');
+    notes.push({ id: Date.now(), text: n, at: Date.now(), lang });
+    saveNotes();
+    face.pop(); sfx.play('saved');
+    say(pick(t().saved(n)), 'happy');
+  }
+
+  let lastUnknown = '';
+  function handle(raw) {
+    const said = raw.trim();
+    if (!said) return;
+    heard.textContent = '“' + said + '”';
+    chip.classList.remove('show');
+    if (pendingRem) {                       // answering "when should I remind you?"
+      const pr = pendingRem, p = parseWhen(said); pendingRem = null;
+      if (p) return addReminder(pr.text || cleanRem(p.rest), p.at, pr.kindWord, p.repeat);
+    }
+    if (pendingConfirm) {                   // answering "delete all notes?"
+      const c = pendingConfirm; pendingConfirm = null;
+      if (/^(yes|yeah|yep|sure|ok(ay)?|haan?|ha|ji|haan ji|हाँ|हां|हा|जी|हाँ जी|ठीक है)\b/i.test(said)) return c();
+      return say(t().kept, 'idle');
+    }
+    const r = understand(said);
+    const now = new Date();
+    const locale = out === 'hi' ? 'hi-IN' : 'en-IN';
+    switch (r.kind) {
+      case 'note': return addNote(r.text);
+      case 'remind': return remindFrom(r.text);
+      case 'snooze': {
+        if (!lastFired) return say(t().noSnooze, 'thinking');
+        const p = parseWhen(r.text);
+        const at = p ? p.at : Date.now() + 10 * 60000;
+        reminders.push({ id: Date.now(), text: lastFired.text, at, repeat: null }); saveRems();
+        lastFired = null;
+        return say(t().snoozed(whenStr(at)), 'happy');
+      }
+      case 'clearall': {
+        if (!notes.length) return say(t().nothingDel, 'thinking');
+        pendingConfirm = () => { notes = []; saveNotes(); say(t().cleared, 'oops'); };
+        return say(t().clearAsk(notes.length), 'thinking');
+      }
+      case 'find': {
+        const q = r.text.replace(/\b(find|search|look for|look up|my|the|a|an|any|notes?|about|with|on|for|wala|wale|wali)\b/gi, ' ')
+          .replace(/(वाल[ाेी]|नोट्?स?|ढूंढो|ढूँढो|खोजो|के बारे में|मेरे|मेरा|वाला)/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!q) return say(t().notFound('…'), 'thinking');
+        const words = q.toLowerCase().split(' ');
+        const hits = notes.filter(n => words.every(w => n.text.toLowerCase().includes(w))).reverse();
+        if (!hits.length) return say(t().notFound(q), 'thinking');
+        return say(`${t().found(hits.length, q)} ${hits.slice(0, 3).map(n => n.text + '.').join(' ')}`, 'talk');
+      }
+      case 'weather': return wx.tell();
+      case 'joke': return say(pick(t().jokes), 'happy');
+      case 'love': face.pop(); return say(t().love, 'happy');
+      case 'remlist': {
+        if (!reminders.length) return say(t().remNone, 'thinking');
+        const body = reminders.slice(0, 5).map(x => `${cap(remWhen(x))}: ${x.text}.`).join(' ');
+        return say(`${t().remCount(reminders.length)} ${body}`, 'talk');
+      }
+      case 'remdel': {
+        if (!reminders.length) return say(t().remNone, 'thinking');
+        const gone = reminders.reduce((a, b) => (b.id > a.id ? b : a));
+        reminders = reminders.filter(x => x !== gone); saveRems();
+        return say(t().remGone(gone.text), 'oops');
+      }
+      case 'read': {
+        if (!notes.length) return say(t().none, 'thinking');
+        const last = notes.slice(-5).reverse();
+        const ord = out === 'hi' ? ORD_HI : ORD_EN;
+        const body = last.map((n, i) => `${ord[i]}: ${n.text}.`).join(' ');
+        return say(`${t().count(notes.length)} ${notes.length > 5 ? t().latest : ''} ${body}`, 'talk');
+      }
+      case 'del': {
+        if (!notes.length) return say(t().nothingDel, 'thinking');
+        const gone = notes.pop(); saveNotes();
+        return say(t().deleted(gone.text), 'oops');
+      }
+      case 'time': {
+        const s = out === 'hi' ? clockHi(now.getTime(), false) : now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+        return say(t().time(s), 'talk');
+      }
+      case 'date': {
+        const s = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+        return say(t().date(s), 'talk');
+      }
+      case 'hi': return say(t().greet(now.getHours()) + ' ' + pick(t().hi), 'happy');
+      case 'how': return say(t().how, 'happy');
+      case 'name': return say(t().name, 'happy');
+      case 'thanks': face.pop(); return say(t().thanks, 'happy');
+      case 'help': return say(t().help, 'talk');
+      case 'sleep': say(t().sleep, 'talk', () => face.set('sleep')); return;
+      default:
+        lastUnknown = r.text;
+        showChip(t().chip, () => addNote(lastUnknown));
+        return say(t().unknown, 'thinking');
+    }
+  }
+
+  // ---------- voice out ----------
+  let voices = [];
+  const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (_) {} try { fillVoices(); } catch (_) {} };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  // English voice, unless the text has Hindi script in it (your own words in a note), so those get read out properly
+  const DEVA = /[\u0900-\u097F]/;
+  // voice tone: pitch and speed. "calm" is a grown-up, natural voice
+  // pitch and speed. "alpha" is the default: low, slow and unhurried
+  // voice: pitch 0.1 (very deep) .. 1 (normal), rate 0.7 (slow) .. 1.05. Default is low and unhurried.
+  let pitch = store.get('pip.pitch', .35), rate = store.get('pip.rate', .86), voicePick = store.get('pip.voice', '');
+  // a male voice when the phone offers one (Android's Google voices only give codes; these are the male ones)
+  const MALE = /\bmale\b|\bman\b|david|mark|daniel|george|ravi|rishi|hemant|guy|en-in-x-(?:end|ene)|en-gb-x-(?:rjs|gbd)|en-us-x-(?:iom|iol|tpd)|en-au-x-(?:aub|aud)/i;
+  const englishVoices = () => voices.filter(v => /^en/i.test(v.lang));
+  function pickVoice(text) {
+    if (!DEVA.test(text) && voicePick) { const v = voices.find(v => v.voiceURI === voicePick); if (v) return v; }
+    const want = DEVA.test(text) ? ['hi-IN', 'hi', 'en-IN'] : ['en-IN', 'en-GB', 'en-US', 'en'];
+    const of = w => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()));
+    if (!DEVA.test(text)) for (const w of want) { const v = of(w).find(v => MALE.test(v.name + ' ' + v.voiceURI) && !/female|woman/i.test(v.name)); if (v) return v; }
+    for (const w of want) { const v = of(w)[0]; if (v) return v; }
+    return null;
+  }
+  function say(text, mood = 'talk', after) {
+    text = pick(text);
+    caption.textContent = text;
+    caption.classList.remove('in', 'old'); void caption.offsetWidth; caption.classList.add('in');
+    clearTimeout(say.old); say.old = setTimeout(() => caption.classList.add('old'), 9000);
+    if (mood === 'oops') sfx.play('oops');
+    face.set(mood === 'talk' ? 'talk' : mood);
+    if (!('speechSynthesis' in window)) { setTimeout(() => { face.set('idle'); after && after(); }, 1800); return; }
+    try {
+      speechSynthesis.cancel(); ears.mute(4000);
+      const u = new SpeechSynthesisUtterance(text.replace(/[“”"💖👋]/g, ''));
+      const v = pickVoice(text); if (v) u.voice = v;
+      u.lang = DEVA.test(text) ? 'hi-IN' : 'en-IN';
+      u.pitch = pitch; u.rate = rate;
+      u.onstart = () => { face.talking(true); ears.mute(); };
+      u.onend = u.onerror = () => {
+        face.talking(false); ears.mute(700);
+        setTimeout(() => { if (face.state !== 'sleep' && face.state !== 'listen') face.set('idle'); after && after(); }, 500);
+      };
+      speechSynthesis.speak(u);
+    } catch (_) { after && after(); }
+  }
+
+  // ---------- voice in ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false;
+  function listen() {
+    if (!SR) { showType(true); return say(t().noMic, 'thinking'); }
+    if (ears.running) { try { speechSynthesis.cancel(); } catch (_) {} ears.armed ? ears.disarm(true) : ears.arm(true); return; }
+    if (listening) { rec && rec.stop(); return; }
+    try { speechSynthesis.cancel(); } catch (_) {}
+    room.pause(true);
+    rec = new SR();
+    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    let finalText = '';
+    rec.onstart = () => {
+      listening = true; mic.classList.add('live'); sfx.play('listen');
+      face.set('listen'); caption.textContent = t().listening; heard.textContent = ''; chip.classList.remove('show');
+    };
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+      }
+      heard.textContent = finalText + interim;
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say(t().micDenied, 'oops');
+      else if (e.error === 'no-speech') say(t().noSpeech, 'thinking');
+    };
+    rec.onend = () => {
+      listening = false; mic.classList.remove('live'); room.pause(false);
+      const said = (finalText || heard.textContent).trim();
+      if (said) { sfx.play('heard'); face.set('think'); setTimeout(() => handle(said), 350); }
+      else if (face.state === 'listen') face.set('idle');
+      setTimeout(() => ears.start(), 400);
+    };
+    try { rec.start(); } catch (_) {}
+  }
+
+  // ---------- UI wiring ----------
+  const $ = id => document.getElementById(id);
+  const caption = $('caption'), heard = $('heard'), chip = $('chip'), mic = $('mic');
+  const typeBox = $('typeBox'), typeIn = $('typeIn');
+
+  function setLang(l) {
+    lang = l; store.set('pip.lang', l);
+    document.documentElement.lang = 'en';
+    $('enBtn').setAttribute('aria-pressed', l === 'en');
+    $('hiBtn').setAttribute('aria-pressed', l === 'hi');
+    $('notesLbl').textContent = t().notes;
+    $('sfxLbl').textContent = t().sounds;
+    for (const k of ['cam', 'ear', 'desk']) { $(k + 'Lbl').textContent = t()[k]; $(k + 'Sub').textContent = t()[k + 'Sub']; }
+    $('setHead').textContent = t().settings;
+    if (desk) { desk.tick(); wx.render(); room.offer(); if (ears.on) ears.restart(); }
+    $('notesTitle').textContent = t().title;
+    typeIn.placeholder = t().typeHint;
+    chip.textContent = t().chip;
+    renderNotes();
+  }
+  $('enBtn').onclick = () => { setLang('en'); say("Okay. English it is.", 'happy'); };
+  $('hiBtn').onclick = () => { setLang('hi'); say("Okay, speak Hindi. I'll understand you, and answer in English, like a slightly snobbish relative.", 'happy'); };
+  mic.onclick = () => { sfx.unlock(); listen(); };
+  $('helpBtn').onclick = () => say(t().help, 'talk');
+  let chipAction = null;
+  function showChip(label, fn) { chip.textContent = label; chipAction = fn; chip.classList.add('show'); }
+  chip.onclick = () => { chip.classList.remove('show'); const f = chipAction; chipAction = null; f && f(); };
+
+  function showType(on) { typeBox.classList.toggle('show', on); if (on) typeIn.focus(); }
+  $('kbBtn').onclick = () => showType(!typeBox.classList.contains('show'));
+  const sendTyped = () => { const v = typeIn.value; typeIn.value = ''; handle(v); };
+  $('typeSend').onclick = sendTyped;
+  typeIn.addEventListener('keydown', e => { if (e.key === 'Enter') sendTyped(); });
+
+  // notes sheet
+  const sheet = $('sheet'), list = $('list');
+  const fmt = ms => new Date(ms).toLocaleString(out === 'hi' ? 'hi-IN' : 'en-IN',
+    { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+  function renderNotes() {
+    $('count').textContent = notes.length;
+    $('rcount').innerHTML = reminders.length ? `<svg class="ic"><use href="#i-bell"/></svg>${reminders.length}` : '';
+    list.innerHTML = '';
+    const head = txt => { const li = document.createElement('li'); li.className = 'head'; li.textContent = txt; list.append(li); };
+    const row = (text, sub, onDel, cls, icon) => {
+      const li = document.createElement('li'); if (cls) li.className = cls;
+      const tx = document.createElement('div'); tx.className = 't'; tx.textContent = text;
+      const d = document.createElement('div'); d.className = 'd';
+      if (icon) d.innerHTML = `<svg class="ic"><use href="#i-${icon}"/></svg>`;
+      d.append(document.createTextNode(sub));
+      const x = document.createElement('button'); x.className = 'x'; x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.setAttribute('aria-label', 'Delete');
+      x.onclick = onDel;
+      li.append(tx, x, d); list.append(li);
+    };
+    if (reminders.length) {
+      head(t().remTitle);
+      reminders.forEach(r => row(r.text, remWhen(r), () => { reminders = reminders.filter(m => m.id !== r.id); saveRems(); }, 'rem', r.repeat ? 'repeat' : 'clock'));
+      const li = document.createElement('li'); li.className = 'hint'; li.textContent = t().remHint; list.append(li);
+      if (needsAlerts()) {
+        const b = document.createElement('li'); b.className = 'hint';
+        const btn = document.createElement('button'); btn.className = 'pill small'; btn.textContent = t().alerts; btn.onclick = askAlerts;
+        b.append(btn); list.append(b);
+      }
+      head(t().notesHead);
+    }
+    if (!notes.length) { const li = document.createElement('li'); li.className = 'empty'; li.innerHTML = t().emptyList; list.append(li); return; }
+    [...notes].reverse().forEach(n => row(n.text, fmt(n.at), () => { notes = notes.filter(m => m.id !== n.id); saveNotes(); }));
+  }
+  $('notesBtn').onclick = () => { renderNotes(); sheet.classList.add('show'); };
+  $('closeBtn').onclick = () => sheet.classList.remove('show');
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.classList.remove('show'); });
+  $('shareBtn').onclick = async () => {
+    const text = notes.map(n => `• ${n.text}  (${fmt(n.at)})`).join('\n') || '—';
+    try {
+      if (navigator.share) await navigator.share({ title: 'My notes from Pip', text });
+      else { await navigator.clipboard.writeText(text); say(out === 'hi' ? 'नोट्स कॉपी हो गए।' : 'Copied your notes.', 'happy'); }
+    } catch (_) {}
+  };
+
+  // ---------- sounds: tiny, soft, synthesised ----------
+  const sfx = {
+    on: store.get('pip.sfx', true), ac: null,
+    unlock() { try { this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(); this.ac.resume(); } catch (_) {} },
+    play(name) {
+      if (!this.on || !this.ac) return;
+      const N = { wake: [[523.25, 0], [783.99, .09]], listen: [[659.25, 0], [987.77, .07]], heard: [[880, 0], [659.25, .07]],
+        saved: [[783.99, 0], [1046.5, .08], [1318.5, .16]], oops: [[440, 0], [349.23, .1]] }[name];
+      if (!N) return;
+      try {
+        const t0 = this.ac.currentTime + .01;
+        for (const [f, dt] of N) {
+          const o = this.ac.createOscillator(), g = this.ac.createGain();
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(.07, t0 + dt + .015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + .32);
+          o.connect(g); g.connect(this.ac.destination); o.start(t0 + dt); o.stop(t0 + dt + .35);
+        }
+      } catch (_) {}
+    },
+  };
+  const sfxBtn = $('sfxBtn');
+  const syncSfx = () => sfxBtn.setAttribute('aria-checked', sfx.on);
+  sfxBtn.onclick = () => { sfx.on = !sfx.on; store.set('pip.sfx', sfx.on); syncSfx(); sfx.unlock(); sfx.play('wake'); };
+  syncSfx();
+
+  // ---------- voice settings ----------
+  const sample = () => say(["This is how I sound now. Distinguished, I think.", "How's this? Enough gravitas?", "Pip. Pocket assistant. Unimpressed by most things."], 'talk');
+  const depth = $('depth'), pace = $('pace');
+  function syncTone() { depth.value = Math.round((pitch - .1) / .9 * 100); pace.value = Math.round((rate - .7) / .35 * 100); }
+  depth.onchange = () => { pitch = +(.1 + depth.value / 100 * .9).toFixed(2); store.set('pip.pitch', pitch); sample(); };
+  pace.onchange = () => { rate = +(.7 + pace.value / 100 * .35).toFixed(2); store.set('pip.rate', rate); sample(); };
+  function fillVoices() {
+    const sel = $('voiceSel'), list = englishVoices();
+    $('voiceRow').classList.toggle('hidden', list.length < 2);       // nothing to choose if the phone has one voice
+    sel.innerHTML = '<option value="">Automatic</option>';
+    for (const v of list) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`; sel.append(o); }
+    sel.value = list.some(v => v.voiceURI === voicePick) ? voicePick : '';
+  }
+  $('voiceSel').onchange = e => { voicePick = e.target.value; store.set('pip.voice', voicePick); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk'); };
+  syncTone(); fillVoices();
+
+  // ---------- the face ----------
+  // Two glowing eyes with real eyelids. Every value moves on a spring, so expressions blend instead of switching.
+  const cv = $('c'), ctx = cv.getContext('2d');
+  const eyeCv = document.createElement('canvas'), ex = eyeCv.getContext('2d');
+  const bgCv = document.createElement('canvas'), bx = bgCv.getContext('2d');
+  let W, H, dpr, S, FX, FY, deskOn = false;
+  // desk mode: a phone lying on its side (wide and short); Pip moves left to make room for the clock
+  const DESKQ = matchMedia('(orientation: landscape) and (max-height: 560px)');
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    const was = deskOn;
+    deskOn = store.get('pip.desk', true) && DESKQ.matches;
+    document.body.classList.toggle('desk', deskOn);
+    if (deskOn) { S = Math.min(W * .5, H * 1.05); FX = W * .29; FY = H * .43; }
+    else { S = Math.min(W, H * .6); FX = W / 2; FY = H * .38; }
+    if (was !== deskOn) setTimeout(() => desk.changed());
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // background is painted once per size: deep navy with a soft vignette
+    bgCv.width = cv.width; bgCv.height = cv.height; bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = bx.createRadialGradient(FX, FY, 0, FX, FY, Math.hypot(W, H) * .65);
+    g.addColorStop(0, '#15264D'); g.addColorStop(.55, '#0C1830'); g.addColorStop(1, '#070E1E');
+    bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+    const ew = S * .2, eh = S * .28;
+    eyeCv.width = Math.ceil(ew * 2 * dpr); eyeCv.height = Math.ceil(eh * 2 * dpr);
+  }
+  addEventListener('resize', resize); resize();
+
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // a damped spring: value chases target with a little overshoot
+  const spring = (x0, k = 170, c = 22) => ({ v: 0, x: x0, t: x0, k, c });
+  function step(s, dt) {
+    s.v += (s.k * (s.t - s.x) - s.c * s.v) * dt; s.x += s.v * dt;
+    return s.x;
+  }
+  // per eye: width, height, top lid (0 open → 1 shut), lid tilt, bottom lid (smile), y offset
+  const P = ['w', 'h', 'top', 'tilt', 'bot', 'dy'];
+  const eyes = [{}, {}].map(() => Object.fromEntries(P.map(p => [p, spring(p === 'w' || p === 'h' ? 1 : 0)])));
+  const gaze = { x: spring(0, 320, 26), y: spring(0, 320, 26) };
+  const glow = spring(1, 60, 14), hop = spring(0, 220, 14), spin = { a: 0, r: 0 };
+
+  // expressions: [left eye, right eye], each { w, h, top, tilt, bot, dy }
+  const E = (w, h, top, tilt, bot, dy = 0) => ({ w, h, top, tilt, bot, dy });
+  const EXPR = {
+    idle:      [E(1, 1, 0, 0, 0), E(1, 1, 0, 0, 0)],
+    listen:    [E(1.06, 1.14, 0, 0, 0), E(1.06, 1.14, 0, 0, 0)],
+    think:     [E(1, .95, .34, .18, 0, -2), E(1, 1.05, .08, -.06, 0, -4)],
+    talk:      [E(1, 1, .04, 0, 0), E(1, 1, .04, 0, 0)],
+    happy:     [E(1.05, 1, 0, 0, .58, -3), E(1.05, 1, 0, 0, .58, -3)],
+    oops:      [E(.96, .92, .3, -.32, .16, 2), E(.96, .92, .3, -.32, .16, 2)],
+    bored:     [E(1, .96, .36, -.04, 0, 2), E(1, .96, .36, -.04, 0, 2)],
+    surprised: [E(1.12, 1.24, 0, 0, 0, -4), E(1.12, 1.24, 0, 0, 0, -4)],
+    yawn:      [E(1.05, .9, .62, -.12, .3), E(1.05, .9, .62, -.12, .3)],
+    dizzy:     [E(.9, .9, .2, .3, .1), E(.9, .9, .2, -.3, .1)],
+    sleep:     [E(1.06, 1, .93, 0, .04, 6), E(1.06, 1, .93, 0, .04, 6)],
+    curious:   [E(1.04, 1.1, 0, 0, 0, -3), E(1.04, 1.02, .12, -.1, 0, -2)],
+    search:    [E(1.02, 1.06, 0, 0, 0, -1), E(1.02, 1.06, 0, 0, 0, -1)],
+    vibe:      [E(1.03, 1, 0, 0, .36, -2), E(1.03, 1, 0, 0, .36, -2)],
+  };
+  EXPR.thinking = EXPR.think;
+  const GLOW = { curious: 1.15, vibe: 1.2, search: 1.05, listen: 1.3, happy: 1.25, surprised: 1.3, sleep: .45, bored: .8, oops: .9, think: .9, thinking: .9 };
+
+  const face = {
+    state: 'idle', until: 0, after: 'idle', isTalking: false, sparks: [], lastActive: performance.now(),
+    tilt: { x: 0, y: 0 }, blinkT: -1, nextBlink: 0, nextSaccade: 0, double: false, winkAt: [-1e9, -1e9],
+    // someone is there: keeps Pip awake, and bored turns back to idle
+    poke() { this.lastActive = performance.now(); if (this.state === 'bored') this.state = 'idle'; },
+    wink(i) { this.winkAt[i] = performance.now(); },
+    calm() { return ['idle', 'bored', 'sleep', 'search', 'curious', 'vibe'].includes(this.state) && !this.isTalking; },
+    set(s) {
+      this.state = s; this.until = 0; this.after = 'idle'; this.lastActive = performance.now();
+      if (s === 'happy' || s === 'surprised') hop.v -= 9;
+    },
+    // a short-lived expression that returns to idle by itself
+    flash(s, ms) { this.set(s); this.until = performance.now() + ms; },
+    talking(on) { this.isTalking = on; },
+    pop() {
+      hop.v -= 11;
+      for (let i = 0; i < 18; i++) {
+        const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 40 + Math.random() * 90;
+        this.sparks.push({ x: FX + (Math.random() - .5) * S * .3, y: FY, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, r: 1.2 + Math.random() * 2.2 });
+      }
+    },
+  };
+
+  // where the person is (from the camera): x, y in -1..1, plus a little jitter so the eyes never freeze
+  const watch = { x: 0, y: 0, until: 0, glance: 0, jx: 0, jy: 0, cross: spring(0, 90, 14) };
+
+  // gaze: follows taps and tilt, darts around on its own
+  cv.addEventListener('pointerdown', e => {
+    gaze.x.t = clamp((e.clientX - FX) / W * 2.2, -1, 1); gaze.y.t = clamp((e.clientY - FY) / H * 2, -1, 1);
+    face.nextSaccade = performance.now() + 1200;
+    sfx.unlock();
+    if (face.state === 'sleep' || face.state === 'bored') { face.flash('surprised', 700); sfx.play('wake'); say(t().greet(new Date().getHours()) + ' ' + pick(t().hi), 'happy'); return; }
+    if (!listening && face.state !== 'talk') listen();
+  });
+  addEventListener('deviceorientation', e => {
+    if (e.gamma == null) return;
+    face.tilt.x = clamp(e.gamma / 35, -1, 1); face.tilt.y = clamp((e.beta - 45) / 35, -1, 1);
+  });
+
+  // motion: a firm shake makes Pip dizzy, a gentle pick-up makes it look up surprised
+  let lastMag = 9.8, lastShake = 0, shakes = 0, lastLift = 0;
+  addEventListener('devicemotion', e => {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null || document.hidden) return;
+    const mag = Math.hypot(a.x, a.y, a.z), jerk = Math.abs(mag - lastMag); lastMag = mag;
+    const now = performance.now();
+    if (jerk > 14) { shakes = now - lastShake < 600 ? shakes + 1 : 1; lastShake = now; }
+    if (shakes >= 3 && !listening && ['idle', 'bored', 'sleep'].includes(face.state)) {
+      shakes = 0; lastShake = now + 8000;
+      face.flash('dizzy', 1800); spin.r = 1; say(pick(t().dizzy), 'dizzy');
+      return;
+    }
+    if (jerk > 2.2 && jerk < 9 && now - lastLift > 6000 && !listening && ['idle', 'bored', 'sleep'].includes(face.state)) {
+      lastLift = now; face.flash('surprised', 900);
+    }
+  });
+
+  function rrectOn(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  // draw one eye into the small canvas, cutting the lids out of a glowing rounded shape
+  function drawEye(w, h, top, tilt, bot, side) {
+    const cw = eyeCv.width / dpr, ch = eyeCv.height / dpr;
+    ex.setTransform(dpr, 0, 0, dpr, 0, 0); ex.clearRect(0, 0, cw, ch);
+    ex.save(); ex.translate(cw / 2, ch / 2);
+    const g = ex.createLinearGradient(0, -h / 2, 0, h / 2);
+    g.addColorStop(0, '#FFD89A'); g.addColorStop(.5, '#F4B652'); g.addColorStop(1, '#E39A32');
+    rrectOn(ex, -w / 2, -h / 2, w, h, Math.min(w, h) * .38); ex.fillStyle = g; ex.fill();
+    // soft highlight
+    const hl = ex.createRadialGradient(-w * .18, -h * .24, 0, -w * .18, -h * .24, w * .42);
+    hl.addColorStop(0, 'rgba(255,248,230,.55)'); hl.addColorStop(1, 'rgba(255,248,230,0)');
+    ex.fillStyle = hl; ex.fill();
+    ex.globalCompositeOperation = 'destination-out';
+    ex.fillStyle = '#000';                         // solid, so the lids erase completely
+    if (top > .002) {                              // top lid, tilted toward the nose when tilt > 0
+      const ly = -h / 2 + top * h * 1.04, t = tilt * h * .5 * side;
+      ex.beginPath(); ex.moveTo(-w, -h * 2); ex.lineTo(w, -h * 2); ex.lineTo(w, ly - t); ex.lineTo(-w, ly + t); ex.closePath(); ex.fill();
+    }
+    if (bot > .002) {                              // bottom lid bulges up: happy eyes
+      const by = h / 2 - bot * h * .55;
+      ex.beginPath(); ex.moveTo(-w, h * 2); ex.lineTo(-w, by + h * .25); ex.quadraticCurveTo(0, by - bot * h * .95, w, by + h * .25); ex.lineTo(w, h * 2); ex.closePath(); ex.fill();
+    }
+    ex.restore(); ex.globalCompositeOperation = 'source-over';
+  }
+
+  let last = performance.now(), wander = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const hr = new Date().getHours(), night = hr >= 22 || hr < 6;
+    room.tick(now);
+
+    // moods over time: transient expressions expire, idle turns bored, bored turns sleepy
+    if (face.until && now > face.until) { face.until = 0; face.state = face.after === 'sleep' ? 'sleep' : 'idle'; face.after = 'idle'; }
+    const quiet = now - face.lastActive;
+    if (face.state === 'idle' && !face.isTalking && quiet > (night ? 20000 : 30000)) { face.state = 'bored'; }
+    if (face.state === 'bored' && quiet > (night ? 40000 : 70000)) {
+      face.state = 'yawn'; face.until = now + 1600; face.after = 'sleep';
+    }
+
+    const st = face.state;
+    const pose = EXPR[st] || EXPR.idle;
+    eyes.forEach((e, i) => {
+      const tg = pose[i];
+      for (const p of P) e[p].t = tg[p];
+      // at night Pip's lids hang a little lower
+      if (night && (st === 'idle' || st === 'talk')) e.top.t = Math.max(e.top.t, .18);
+      if (st === 'talk' && face.isTalking) e.dy.t = -Math.abs(Math.sin(now / 120)) * 4 * (.6 + .4 * Math.sin(now / 330));
+    });
+    glow.t = (GLOW[st] || 1) * (night ? .8 : 1) * (1 + Math.sin(now / 1700) * .05);
+
+    // where to look: at you if the camera sees you; otherwise quick darts, little drifts, a long look when bored
+    const watching = now < watch.until && !['think', 'thinking', 'sleep', 'yawn', 'dizzy', 'search'].includes(st);
+    if (watching && now > watch.glance) { gaze.x.t = clamp(watch.x + watch.jx, -1, 1); gaze.y.t = clamp(watch.y + watch.jy, -1, 1); }
+    if (watching && now > face.nextSaccade && !REDUCED) {
+      if (Math.random() < .1 && st !== 'listen') {        // now and then a shy glance away
+        gaze.x.t = clamp(watch.x + (Math.random() < .5 ? -.7 : .7), -1, 1); gaze.y.t = watch.y + .25; watch.glance = now + 450 + Math.random() * 500;
+      }
+      watch.jx = (Math.random() - .5) * .1; watch.jy = (Math.random() - .5) * .08;
+      face.nextSaccade = now + 300 + Math.random() * 700;
+    } else if (now > face.nextSaccade && !REDUCED) {
+      const big = Math.random() < .35;
+      if (st === 'think' || st === 'thinking') { gaze.x.t = .55; gaze.y.t = -.65; }
+      else if (st === 'search') { gaze.x.t = gaze.x.t > 0 ? -.95 : .95; gaze.y.t = (Math.random() - .5) * .4; }
+      else if (st === 'listen' || st === 'sleep' || st === 'yawn') { gaze.x.t = 0; gaze.y.t = 0; }
+      else if (st === 'bored') { gaze.x.t = Math.random() < .5 ? -.9 : .9; gaze.y.t = .35; }
+      else if (big) { gaze.x.t = (Math.random() - .5) * 1.5; gaze.y.t = (Math.random() - .5) * .9; }
+      else { gaze.x.t += (Math.random() - .5) * .18; gaze.y.t += (Math.random() - .5) * .12; }
+      face.nextSaccade = now + (st === 'search' ? 650 + Math.random() * 300 : st === 'bored' ? 2600 + Math.random() * 2600 : big ? 1400 + Math.random() * 2200 : 350 + Math.random() * 700);
+    }
+    const gx = step(gaze.x, dt) + face.tilt.x * .35, gy = step(gaze.y, dt) + face.tilt.y * .25;
+
+    // blinks: quick close, slower open, sometimes twice
+    if (face.blinkT < 0 && now > face.nextBlink && !['sleep', 'happy', 'oops', 'yawn'].includes(st)) {
+      face.blinkT = 0; face.double = Math.random() < .18;
+      if (!face.double) face.nextBlink = now + 2200 + Math.random() * 3800;
+    }
+    let blink = 0;
+    if (face.blinkT >= 0) {
+      face.blinkT += dt;
+      const T = face.blinkT, close = .07, open = .16;
+      blink = T < close ? T / close : T < close + open ? 1 - (T - close) / open : 0;
+      if (T > close + open) {
+        face.blinkT = -1;
+        if (face.double) { face.double = false; face.nextBlink = now + 110; }
+      }
+    }
+
+    const g = step(glow, dt), dy = step(hop, dt); hop.t = 0;
+    const breathe = REDUCED ? 0 : Math.sin(now / 1600) * (st === 'sleep' ? 3 : 1.6);
+
+    // background + warm ambient light that follows the eyes
+    ctx.drawImage(bgCv, 0, 0, W, H);
+    const cx = FX + gx * S * .07, cy = FY + gy * S * .05 + dy + breathe;
+    const cross = step(watch.cross, dt);
+    const amb = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * .85);
+    amb.addColorStop(0, `rgba(232,163,61,${.09 * g})`); amb.addColorStop(1, 'rgba(232,163,61,0)');
+    ctx.fillStyle = amb; ctx.fillRect(0, 0, W, H);
+
+    // dizzy: eyes circle around
+    if (spin.r > 0) { spin.a += dt * 9; spin.r = st === 'dizzy' ? 1 : Math.max(0, spin.r - dt * 2); }
+    const ew0 = S * .2, eh0 = S * .28, gap = S * .2;
+    eyes.forEach((e, i) => {
+      const side = i === 0 ? -1 : 1;
+      const w = step(e.w, dt), h = step(e.h, dt), top = clamp(step(e.top, dt), 0, 1), tilt = step(e.tilt, dt), bot = clamp(step(e.bot, dt), 0, 1), ey = step(e.dy, dt);
+      const persp = 1 + gx * side * .06;               // the eye nearer to where Pip looks gets slightly bigger
+      const k = now - face.winkAt[i], wk = k < 80 ? k / 80 : k < 260 ? 1 : k < 430 ? 1 - (k - 260) / 170 : 0;
+      const lid = Math.max(top + (1 - top) * blink, wk * .96);
+      // cross-eyed when you get really close
+      const sx = cx + side * gap - side * cross * S * .05 + Math.cos(spin.a + i * Math.PI) * spin.r * S * .035;
+      const sy = cy + ey + Math.sin(spin.a + i * Math.PI) * spin.r * S * .035;
+      drawEye(ew0 * w * persp, eh0 * h * persp, lid, tilt, bot, side);
+      const cw = eyeCv.width / dpr, ch = eyeCv.height / dpr;
+      ctx.save();
+      ctx.globalAlpha = clamp(.55 + .45 * g, 0, 1);
+      ctx.shadowColor = `rgba(240,165,55,${.75 * clamp(g, 0, 1.3)})`; ctx.shadowBlur = 34 * g;
+      ctx.drawImage(eyeCv, sx - cw / 2, sy - ch / 2, cw, ch);
+      ctx.restore();
+    });
+
+    // little extras, all in the same warm light
+    const A = a => `rgba(255,203,122,${a})`;
+    if (st === 'think' || st === 'thinking') {
+      for (let i = 0; i < 3; i++) {
+        const a = .2 + .7 * Math.max(0, Math.sin(now / 260 - i * .8));
+        ctx.fillStyle = A(a); ctx.beginPath(); ctx.arc(cx - 16 + i * 16, cy + S * .3, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (st === 'listen') {                         // a soft live wave under the eyes
+      ctx.save(); ctx.strokeStyle = A(.75); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
+      const L = S * .36;
+      for (let k = 0; k <= 48; k++) {
+        const u = k / 48, x = cx - L / 2 + u * L, env = Math.sin(u * Math.PI);
+        const y = cy + S * .31 + env * (Math.sin(u * 14 + now / 140) * 6 + Math.sin(u * 7 - now / 230) * 4);
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    if (st === 'sleep') {
+      ctx.save(); ctx.textAlign = 'center';
+      for (let i = 0; i < 3; i++) {
+        const k = ((now / 2600) + i / 3) % 1;
+        ctx.fillStyle = A(.55 * Math.sin(k * Math.PI));
+        ctx.font = `600 ${12 + k * 12}px "Space Grotesk", Inter, sans-serif`;
+        ctx.fillText('z', cx + gap * 1.45 + k * 26, cy - S * .14 - k * 50);
+      }
+      ctx.restore();
+    }
+    face.sparks = face.sparks.filter(p => p.life > 0);
+    for (const p of face.sparks) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.vx *= .985; p.life -= dt * .9;
+      ctx.fillStyle = A(Math.max(0, p.life) * .9); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- weather (Open-Meteo: free, no key) ----------
+  const WXC = c => c === 0 ? 'clear' : c <= 2 ? 'partly' : c === 3 ? 'cloud' : c <= 48 ? 'fog' : c <= 57 ? 'drizzle'
+    : c <= 67 || (c >= 80 && c <= 82) ? 'rain' : c <= 77 || c === 85 || c === 86 ? 'snow' : 'storm';
+  var wx = {
+    loc: store.get('pip.loc', null), data: store.get('pip.wx', null), busy: null,
+    fresh() { return this.data && Date.now() - this.data.t < 30 * 60000; },
+    load(force) {
+      if (!this.loc) return Promise.resolve(null);
+      if (!force && this.fresh()) return Promise.resolve(this.data);
+      if (this.busy) return this.busy;
+      const [la, lo] = this.loc;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`;
+      this.busy = fetch(url).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+        const D = j.daily || {};
+        this.data = { t: Date.now(), tp: Math.round(j.current.temperature_2m), code: j.current.weather_code, day: j.current.is_day,
+          hi: Math.round(D.temperature_2m_max[0]), lo: Math.round(D.temperature_2m_min[0]), rain: (D.precipitation_probability_max || [0])[0] || 0 };
+        store.set('pip.wx', this.data);
+        return this.data;
+      }).catch(() => this.data).finally(() => { this.busy = null; this.render(); });
+      return this.busy;
+    },
+    // only rough coordinates (about 1 km) are kept, on this phone
+    locate() {
+      return new Promise(res => {
+        if (!navigator.geolocation) return res(false);
+        navigator.geolocation.getCurrentPosition(p => {
+          this.loc = [+p.coords.latitude.toFixed(2), +p.coords.longitude.toFixed(2)]; store.set('pip.loc', this.loc); res(true);
+        }, () => res(false), { timeout: 15000, maximumAge: 6 * 3600000 });
+      });
+    },
+    icon(d) { const k = WXC(d.code); return k === 'clear' && !d.day ? 'moon' : k; },
+    render() {
+      const el = $('dWx'); el.innerHTML = '';
+      if (!this.loc) {
+        const b = document.createElement('button'); b.className = 'pill';
+        b.innerHTML = '<svg class="ic"><use href="#i-pin"/></svg>'; b.append(document.createTextNode(t().wxAsk));
+        b.onclick = async () => { if (await this.locate()) this.load(true); else say(t().wxFail, 'oops'); };
+        return el.append(b);
+      }
+      const d = this.data; if (!d) return;
+      el.innerHTML = `<svg class="ic"><use href="#w-${this.icon(d)}"/></svg><div class="tp">${d.tp}°</div>` +
+        `<div class="ds">${t().wx[WXC(d.code)]}<br>${t().hl(d.hi, d.lo)}${d.rain >= 30 ? ' · ' + t().rainPct(d.rain) : ''}</div>`;
+    },
+    async tell() {
+      if (!this.loc) {
+        showChip(t().wxAsk, async () => { if (await this.locate()) this.tell(); else say(t().wxFail, 'oops'); });
+        return say(t().wxNeed, 'thinking');
+      }
+      face.set('think');
+      const d = await this.load();
+      if (!d || Date.now() - d.t > 3 * 3600000) return say(t().wxFail, 'oops');
+      say(t().wxSay(d.tp, t().wx[WXC(d.code)], d.hi, d.lo, d.rain), 'happy');
+    },
+  };
+
+  // ---------- desk mode ----------
+  var desk = {
+    calmT: 0, lastMin: -1,
+    changed() {
+      this.lastMin = -1; this.tick(); wx.render(); room.sync(); this.wake();
+      if (deskOn) wx.load();
+    },
+    // controls fade away after a few seconds; any touch brings them back
+    wake() {
+      document.body.classList.remove('calm'); clearTimeout(this.calmT);
+      if (deskOn) this.calmT = setTimeout(() => { if (!sheet.classList.contains('show') && !typeBox.classList.contains('show')) document.body.classList.add('calm'); }, 8000);
+    },
+    tick() {
+      if (!deskOn) return;
+      const d = new Date(), h = d.getHours(), m = d.getMinutes();
+      const per = out === 'hi' ? (h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात') : (h < 12 ? 'AM' : 'PM');
+      $('dClock').innerHTML = `${h % 12 || 12}:${String(m).padStart(2, '0')}<small>${per}</small>`;
+      $('dDate').textContent = d.toLocaleDateString(out === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+      const r = reminders[0], el = $('dRem'); el.innerHTML = '';
+      if (r) {
+        el.innerHTML = '<svg class="ic"><use href="#i-bell"/></svg>';
+        const sp = document.createElement('span'); sp.textContent = `${cap(remWhen(r))} · ${r.text}`; el.append(sp);
+      }
+      document.body.classList.toggle('night', h >= 22 || h < 6);
+      if (m !== this.lastMin) {                 // once a minute: nudge the clock a few pixels so the OLED screen doesn't burn in
+        this.lastMin = m;
+        $('desk').style.transform = `translate(${Math.round((Math.random() - .5) * 14)}px, ${Math.round((Math.random() - .5) * 14)}px)`;
+        wx.load();
+      }
+    },
+  };
+  setInterval(() => desk.tick(), 1000);
+  addEventListener('pointerdown', () => desk.wake(), true);
+  $('dRoom').onclick = () => room.sync(true);
+
+  // ---------- what Pip is using right now ----------
+  var status = {
+    sync() {
+      const c = cam.on, e = ears.on || room.on;
+      $('stCam').classList.toggle('off', !c); $('stEar').classList.toggle('off', !e);
+      $('status').classList.toggle('show', c || e); $('status').classList.toggle('armed', ears.armed);
+    },
+  };
+  $('status').onclick = () => { renderNotes(); sheet.classList.add('show'); setTimeout(() => $('setHead').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); };
+
+  // ---------- eyes follow you: the front camera ----------
+  // Uses Google's MediaPipe face model in the browser. Frames never leave the phone.
+  // Without the model (offline), Pip still follows movement.
+  const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+  const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  var cam = {
+    want: store.get('pip.cam', false), on: false, stream: null, video: null, lm: null, ml: 'none', timer: 0,
+    seen: 0, present: false, goneAt: 0, smileSince: 0, lastSmile: 0, winkFrames: 0, lastWink: 0, lastClose: 0, prev: null, small: null,
+    setWant(v) { this.want = v; store.set('pip.cam', v); $('camBtn').setAttribute('aria-checked', v); },
+    async start(fromTap) {
+      if (this.on || this.starting || !this.want || document.hidden) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (fromTap) say(t().camDenied, 'oops'); return this.setWant(false); }
+      this.starting = true;
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+          video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 20 } } });
+      } catch (_) { this.starting = false; if (fromTap) say(t().camDenied, 'oops'); return this.setWant(false); }
+      this.starting = false;
+      if (!this.want || document.hidden) { this.stream.getTracks().forEach(k => k.stop()); return; }
+      if (!this.video) { this.video = document.createElement('video'); this.video.muted = true; this.video.playsInline = true; this.video.setAttribute('playsinline', ''); }
+      this.video.srcObject = this.stream;
+      try { await this.video.play(); } catch (_) {}
+      this.on = true; this.seen = 0; this.present = false; this.goneAt = 0; status.sync();
+      if (fromTap) say(t().camOn, 'happy');
+      this.loadML(); this.loop();
+    },
+    stop() {
+      this.on = false; clearTimeout(this.timer);
+      if (this.stream) this.stream.getTracks().forEach(k => k.stop());
+      this.stream = null; this.prev = null; watch.until = 0; watch.cross.t = 0; status.sync();
+    },
+    async loadML() {
+      if (this.ml !== 'none') return;
+      this.ml = 'loading';
+      try {
+        const { FilesetResolver, FaceLandmarker } = await import(MP + '/vision_bundle.mjs');
+        const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+        const opts = delegate => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true });
+        try { this.lm = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+        catch (_) { this.lm = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+        this.ml = 'ready';
+      } catch (_) { this.ml = 'failed'; }
+    },
+    loop() {
+      if (!this.on) return;
+      this.timer = setTimeout(() => this.loop(), this.present ? 90 : 170);
+      const v = this.video; if (!v || v.readyState < 2 || document.hidden) return;
+      const now = performance.now();
+      try { this.ml === 'ready' ? this.fromFace(this.lm.detectForVideo(v, now), now) : this.fromMotion(v, now); } catch (_) {}
+      this.update(now);
+    },
+    // a face is at (x, y), w wide, all 0..1 of the camera frame
+    spot(x, y, w, now) {
+      this.seen = now;
+      // the front camera sees you the other way round: your left is its right
+      watch.x = clamp(-(x - .5) * 2.6, -1, 1); watch.y = clamp((y - .42) * 2.2, -1, 1); watch.until = now + 900;
+      const close = w > .6;
+      watch.cross.t = close ? 1 : 0;
+      if (close && now - this.lastClose > 9000 && face.calm()) { this.lastClose = now; face.flash('surprised', 1000); }
+    },
+    fromFace(r, now) {
+      const L = r && r.faceLandmarks && r.faceLandmarks[0]; if (!L) return;
+      let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+      for (const q of L) { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }
+      this.spot((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, now);
+      const B = {};
+      ((r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || []).forEach(c => { B[c.categoryName] = c.score; });
+      this.react(((B.mouthSmileLeft || 0) + (B.mouthSmileRight || 0)) / 2, B.eyeBlinkLeft || 0, B.eyeBlinkRight || 0, now);
+    },
+    react(smile, bl, br, now) {
+      // you smile, Pip smiles
+      if (smile > .5) {
+        this.smileSince = this.smileSince || now;
+        if (now - this.smileSince > 450 && now - this.lastSmile > 9000 && face.calm() && face.state !== 'sleep') {
+          this.lastSmile = now; face.flash('happy', 1600); face.pop(); sfx.play('saved');
+        }
+      } else this.smileSince = 0;
+      // you wink, Pip winks back
+      const wink = Math.abs(bl - br) > .45 && Math.max(bl, br) > .6;
+      this.winkFrames = wink ? this.winkFrames + 1 : 0;
+      if (this.winkFrames >= 2 && now - this.lastWink > 2500 && face.calm() && face.state !== 'sleep') {
+        this.lastWink = now; this.winkFrames = 0;
+        setTimeout(() => { face.flash('happy', 900); face.wink(bl > br ? 0 : 1); }, 180);
+      }
+    },
+    // no face model: follow whatever moves
+    fromMotion(v, now) {
+      if (!this.small) { this.small = document.createElement('canvas'); this.small.width = 32; this.small.height = 24; this.sg = this.small.getContext('2d', { willReadFrequently: true }); }
+      this.sg.drawImage(v, 0, 0, 32, 24);
+      const d = this.sg.getImageData(0, 0, 32, 24).data, cur = new Uint8Array(768);
+      for (let i = 0; i < 768; i++) cur[i] = (d[i * 4] + d[i * 4 + 1] * 2 + d[i * 4 + 2]) >> 2;
+      if (this.prev) {
+        let n = 0, sx = 0, sy = 0;
+        for (let i = 0; i < 768; i++) if (Math.abs(cur[i] - this.prev[i]) > 22) { n++; sx += i % 32; sy += (i / 32) | 0; }
+        if (n > 14) this.spot(sx / n / 32, sy / n / 24, 0, now);
+      }
+      this.prev = cur;
+    },
+    // arriving and leaving
+    update(now) {
+      const was = this.present, byFace = this.ml === 'ready';
+      this.present = this.seen > 0 && now - this.seen < (byFace ? 1200 : 6000);
+      const hr = new Date().getHours(), night = hr >= 22 || hr < 6;
+      if (this.present) {
+        face.poke();
+        if (!was && this.goneAt) {
+          const away = now - this.goneAt;
+          if (byFace && away > 60000 && !night && ['idle', 'bored', 'sleep', 'search'].includes(face.state) && face.calm() && !listening && !ears.armed) say(pick(t().back), 'happy');
+          else if (away > 4000 && face.calm() && face.state !== 'sleep') face.flash('curious', 1000);
+        }
+      } else if (was) {
+        this.goneAt = now;
+        if (byFace && face.calm() && face.state !== 'sleep') face.flash('search', 2600);
+      }
+    },
+  };
+  $('camBtn').onclick = () => {
+    const v = !cam.want; cam.setWant(v);
+    if (v) cam.start(true); else { cam.stop(); say(t().camOff, 'idle'); }
+  };
+
+  // ---------- room sounds (desk mode) ----------
+  // A clap makes Pip jump; music or chatter for a while and it bobs along.
+  var room = {
+    on: false, paused: false, stream: null, an: null, buf: null, src: null, base: .01, lvl: 0, avg: 0,
+    loudSince: 0, quietSince: 0, lastBang: 0,
+    wanted() { return deskOn && !ears.on && !this.paused && !document.hidden && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
+    async sync(fromTap) {
+      if (!this.wanted()) { this.stop(); return this.offer(); }
+      if (this.on || this.starting) return;
+      if (!fromTap) {                  // never pop a permission prompt out of nowhere
+        let ok = false;
+        try { ok = (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (_) {}
+        if (!ok) return this.offer(true);
+      }
+      this.starting = true;
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+        if (!this.wanted()) st.getTracks().forEach(k => k.stop());
+        else {
+          sfx.unlock();
+          this.stream = st; this.src = sfx.ac.createMediaStreamSource(st);
+          this.an = sfx.ac.createAnalyser(); this.an.fftSize = 1024; this.src.connect(this.an);
+          this.buf = new Float32Array(this.an.fftSize); this.on = true;
+        }
+      } catch (_) {}
+      this.starting = false;
+      this.offer(); status.sync();
+    },
+    offer(show) {
+      const b = $('dRoom'); b.querySelector('span').textContent = t().hearRoom;
+      b.classList.toggle('hidden', !(show && deskOn && !this.on && !ears.on));
+    },
+    stop() {
+      if (!this.on) return;
+      this.on = false;
+      try { this.src.disconnect(); } catch (_) {}
+      this.stream.getTracks().forEach(k => k.stop()); this.stream = null;
+      if (face.state === 'vibe') face.set('idle');
+      status.sync();
+    },
+    pause(p) { this.paused = p; this.sync(); },
+    tick(now) {
+      if (!this.on) return;
+      this.an.getFloatTimeDomainData(this.buf);
+      let sum = 0; for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+      const rms = Math.sqrt(sum / this.buf.length), prev = this.lvl; this.lvl = rms;
+      this.base += (rms - this.base) * (rms > this.base ? .002 : .03);   // the room's usual noise: rises slowly, falls fast
+      if (face.isTalking || listening || ears.armed) return;          // don't react to Pip's own voice
+      if (rms > Math.max(.12, this.base * 7) && prev < rms * .5 && now - this.lastBang > 2500) {   // clap or bang
+        this.lastBang = now;
+        const asleep = face.state === 'sleep';
+        face.flash('surprised', 800); if (asleep) face.after = 'sleep';     // jumps, then dozes off again
+        hop.v -= 8; return;
+      }
+      if (rms > Math.max(.03, this.base * 2.5)) { this.loudSince = this.loudSince || now; this.quietSince = 0; }
+      else { this.quietSince = this.quietSince || now; if (now - this.quietSince > 2500) this.loudSince = 0; }
+      if (this.loudSince && now - this.loudSince > 4000 && ['idle', 'bored', 'vibe'].includes(face.state)) {
+        if (face.state !== 'vibe') face.set('vibe');
+        face.poke();
+        if (rms > this.avg * 1.4 && rms > .045) hop.v -= Math.min(5, rms * 35);   // bob on the beats
+      } else if (face.state === 'vibe' && !this.loudSince) face.set('idle');
+      this.avg = this.avg * .85 + rms * .15;
+    },
+  };
+
+  // ---------- hands-free: "Hey Pip" ----------
+  // Speech recognition runs continuously while Pip is open. Everything after "Hey Pip" is a command.
+  const WAKE_EN = /\b(?:hey|hi|hay|hei|ok|okay|hello)[\s,]+(?:pip|pipp|pips|peep|pep|pib|bip|pippa)\b|^\s*(?:pip|peep|pipp)\b/i;
+  const WAKE_HI = /(?:(?:हे|हाय|ओके|ऐ|अरे|हेलो)\s*)?(?:पिप्प|पिप्स|पिप|पीप)/;
+  const wakeIn = s => s.match(WAKE_EN) || s.match(WAKE_HI);
+  var ears = {
+    on: store.get('pip.ears', false), rec: null, running: false, armed: false, armTimer: 0, muteUntil: 0,
+    skip: 0, len: 0, from: null, pending: '', backoff: 250, startedAt: 0, perkAt: 0,
+    want(v) {
+      this.on = v; store.set('pip.ears', v); $('earBtn').setAttribute('aria-checked', v);
+      if (v) this.start(); else this.stop();
+      room.sync(); status.sync();
+    },
+    start() {
+      if (!SR || !this.on || this.running || document.hidden || listening) return;
+      const r = new SR();
+      r.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+      r.onresult = e => this.result(e);
+      r.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.want(false); say(t().micDenied, 'oops'); }
+        else if (e.error === 'network') this.backoff = 5000;
+      };
+      r.onend = () => {
+        this.running = false; this.rec = null;
+        if (this.armed && this.pending) { const c = this.pending; this.disarm(); this.run(c); }
+        // sessions that die at once (no network, busy mic) back off instead of spinning
+        if (performance.now() - this.startedAt < 1500) this.backoff = Math.min(8000, Math.max(this.backoff, 500) * 2);
+        status.sync();
+        if (this.on && !document.hidden) setTimeout(() => this.start(), this.backoff);
+      };
+      try { r.start(); } catch (_) { setTimeout(() => this.start(), 1500); return; }
+      this.rec = r; this.running = true; this.skip = 0; this.len = 0; this.startedAt = performance.now();
+      if (this.armed) this.from = null;
+      status.sync();
+    },
+    stop() { this.disarm(true); if (this.rec) try { this.rec.abort(); } catch (_) {} },
+    restart() { if (this.rec) try { this.rec.abort(); } catch (_) {} },
+    // ignore Pip's own voice: mute() until told otherwise, mute(ms) for a little longer
+    mute(ms) { this.muteUntil = ms == null ? Infinity : performance.now() + ms; },
+    arm(byTap) {
+      this.armed = true; this.pending = ''; this.from = null;
+      if (byTap) this.skip = this.len;
+      mic.classList.add('live'); sfx.play('listen');
+      face.set('listen'); caption.textContent = t().listening; heard.textContent = ''; chip.classList.remove('show');
+      clearTimeout(this.armTimer);
+      this.armTimer = setTimeout(() => { if (!this.armed) return; const c = this.pending; this.disarm(!c); if (c) this.run(c); }, 8000);
+      status.sync();
+    },
+    disarm(idle) {
+      this.armed = false; this.pending = ''; this.from = null; clearTimeout(this.armTimer);
+      mic.classList.remove('live');
+      if (idle && face.state === 'listen') face.set('idle');
+      status.sync();
+    },
+    run(text) { sfx.play('heard'); face.set('think'); setTimeout(() => handle(text), 300); },
+    result(e) {
+      this.len = e.results.length;
+      if (performance.now() < this.muteUntil) { this.skip = e.results.length; return; }
+      for (let i = Math.max(e.resultIndex, this.skip); i < e.results.length; i++) {
+        const r = e.results[i], txt = r[0].transcript.trim();
+        if (!txt) continue;
+        let cmd = txt;
+        if (!this.armed) {
+          const m = wakeIn(txt);
+          if (!m) { this.perk(); if (r.isFinal) this.skip = i + 1; continue; }
+          this.arm(); this.from = i;
+        }
+        if (this.from === i) { const m = wakeIn(txt); cmd = m ? txt.slice(m.index + m[0].length) : txt; }
+        else if (this.from != null && i < this.from) continue;
+        cmd = cmd.replace(/^[\s,.!?।]+/, '').trim();
+        if (cmd) { this.pending = cmd; heard.textContent = '“' + cmd + '”'; }
+        if (r.isFinal) {
+          this.skip = i + 1;
+          if (cmd) { this.disarm(); this.run(cmd); return; }
+        }
+      }
+    },
+    // someone is talking nearby: Pip glances up
+    perk() {
+      const now = performance.now();
+      if (now - this.perkAt > 5000 && face.calm() && face.state !== 'sleep') { this.perkAt = now; face.flash('curious', 1100); }
+    },
+  };
+  $('earBtn').onclick = () => {
+    if (!SR) return say(t().noMic, 'thinking');
+    sfx.unlock(); const v = !ears.on; ears.want(v); say(v ? t().earOn : t().earOff, 'happy');
+  };
+  $('deskBtn').onclick = () => {
+    const v = !store.get('pip.desk', true); store.set('pip.desk', v);
+    $('deskBtn').setAttribute('aria-checked', v); resize();
+  };
+  $('camBtn').setAttribute('aria-checked', cam.want);
+  $('earBtn').setAttribute('aria-checked', ears.on);
+  $('deskBtn').setAttribute('aria-checked', store.get('pip.desk', true));
+
+  // ---------- start ----------
+  setLang(lang);
+  renderNotes();
+  $('start').onclick = async () => {
+    $('hello').classList.add('hidden');
+    store.set('pip.welcomed', true);
+    sfx.unlock(); sfx.play('wake'); face.flash('surprised', 600);
+    cam.start(); ears.start();
+    try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (_) {}
+    say(out === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hello. I'm Pip. Tap me and talk, and I'll pretend it's the highlight of my day.", 'happy');
+  };
+  if (store.get('pip.welcomed', false)) $('hello').classList.add('hidden');
+  // things that use the camera or mic stop when Pip is in the background, and come back when it's open
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      checkRems(); if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+      cam.start(); ears.start(); room.sync(); desk.changed();
+    } else { cam.stop(); room.stop(); }
+  });
+  if (store.get('pip.welcomed', false)) { cam.start(); ears.start(); }
+  desk.changed();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // test hook
+  window.pip = { handle, understand, parseWhen, cleanRem, checkRems, whenStr, get lastFired() { return lastFired; }, get notes() { return notes; }, get reminders() { return reminders; }, face, watch, cam, ears, room, wx, desk, get deskOn() { return deskOn; } };
+})();
+</script>
+</body>
+</html>
