@@ -385,3 +385,72 @@ z-index:2;
   .arrow-down, .glitch:before, .glitch:after, .Contacts:hover{ animation:none !important; }
   .languages .icon{ transition:none; }
 }
+
+/* =========================================================
+   Professional polish (SufiSoulLabs)
+   ========================================================= */
+:root{ --navy:#0A1428; --navy2:#111E3A; --paper:#F6F4EF; --ink:#14203A; --muted:#5B6478; --accent:#E8A33D; --line:rgba(255,255,255,.12); }
+body{ font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--navy); }
+a{ font-family:Inter, sans-serif; font-weight:500; }
+a:hover{ color:var(--accent); }
+
+/* nav */
+#navbar{ border-radius:0; padding:10px 24px; background:rgba(10,20,40,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+.navname{ font-family:"Space Grotesk", sans-serif !important; font-weight:700; font-size:1.3em; letter-spacing:-.01em; }
+#navlinks a{ font-size:.95em; padding:8px 14px; opacity:.85; }
+#navlinks a:hover{ opacity:1; }
+#navlinks a.navcta{ opacity:1; border:1px solid var(--accent); border-radius:8px; color:var(--accent); margin-left:6px; }
+#navlinks a.navcta:hover{ background:var(--accent); color:var(--navy); }
+
+/* hero */
+#welcome-section{ background:radial-gradient(ellipse 70% 55% at 50% 38%, rgba(232,163,61,.16), transparent 70%), linear-gradient(180deg, #0A1428 0%, #0E1A35 100%); }
+#section1{ text-transform:none; font-family:"Space Grotesk", sans-serif; top:24vh; }
+.eyebrow{ font-family:Inter, sans-serif; font-size:.85em; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:18px; font-weight:600; }
+#Mainh1{ font-family:"Space Grotesk", sans-serif; font-weight:700; font-size:3.6em; letter-spacing:-.03em; padding-bottom:18px; }
+#section1 .tagline{ font-family:Inter, sans-serif; font-size:1.1em; color:rgba(255,255,255,.78); max-width:32em; margin-bottom:5vh; line-height:1.55; }
+.btn{ border-radius:10px; border:1px solid rgba(255,255,255,.35); background:transparent; font-weight:600; padding:12px 22px; }
+.btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--navy); }
+.btn.primary:hover{ background:#f1b65c; color:var(--navy); border-color:#f1b65c; }
+.btn:hover{ border-color:var(--accent); color:var(--accent); }
+.arrow-down{ border-left-width:14px; border-right-width:14px; border-top:14px solid rgba(255,255,255,.5); }
+
+/* section headings */
+#Gridh1, #Secondh1, #Thirdh1{ font-family:"Space Grotesk", sans-serif; font-weight:700; font-size:2.1em; letter-spacing:-.02em; background:none; mix-blend-mode:normal; padding:64px 16px 28px; }
+
+/* skills */
+#skillset{ background:var(--paper); padding-bottom:72px; }
+#Thirdh1{ color:var(--ink); }
+#skillset .subheading{ background:none; color:var(--muted); font-weight:500; font-size:1.05em; }
+.languages{ margin-top:40px; gap:40px; }
+.languages li{ color:var(--ink); font-family:Inter, sans-serif; font-weight:600; font-size:.95em; }
+.languages .icon{ color:var(--ink); font-size:3em; }
+.languages li:hover .icon{ transform:none; color:var(--accent); }
+
+/* work grid */
+#projects{ background:var(--navy); gap:16px; padding:0 max(16px, calc((100vw - 1160px)/2)) 72px; min-height:0; box-sizing:border-box; }
+#Gridh1{ color:white; }
+.projectlist{ border:1px solid var(--line); border-radius:14px; min-height:30vh; transition:transform .2s, border-color .2s; }
+.projectlist:hover{ border-color:var(--accent); transform:translateY(-3px); }
+.projectlist span b{ font-family:"Space Grotesk", sans-serif; font-weight:700; font-size:1.45em; letter-spacing:-.01em; margin-bottom:4px; }
+.projectlist.app span, .projectlist.repo span{ font-weight:500; font-size:.95em; line-height:1.45; }
+#Labh3{ background:none; color:rgba(255,255,255,.6); font-family:Inter, sans-serif; font-weight:600; font-size:.85em; letter-spacing:.14em; text-transform:uppercase; padding:36px 0 4px; }
+.ripple{ grid-column:1 / -1; background:radial-gradient(circle at 50% 36%, transparent 0 6%, rgba(126,200,227,.5) 6.5% 7%, transparent 7.5% 13%, rgba(126,200,227,.3) 13.5% 14%, transparent 14.5% 21%, rgba(126,200,227,.15) 21.5% 22%, transparent 22.5%), linear-gradient(160deg, #123a4f, #0a1f2c); }
+
+/* contact */
+#Contact_me{ background:var(--paper); height:auto; padding-bottom:64px; text-align:center; }
+#Secondh1{ color:var(--ink); padding-bottom:8px; }
+.contactline{ color:var(--muted); margin-bottom:20px; }
+#Links{ position:static; transform:none; width:auto; height:auto; }
+.Contacts{ color:var(--ink); border:1px solid rgba(20,32,58,.15); border-radius:12px; margin:6px; }
+.Contacts .icon{ font-size:2em; }
+.Contacts:hover{ background:var(--ink); color:white; animation:none; }
+
+/* footer */
+footer{ background:var(--navy); color:rgba(255,255,255,.6); text-align:center; font-weight:500; font-family:Inter, sans-serif; padding:22px 12px; font-size:.85em; }
+
+@media(max-width:600px){
+  #navbar{ padding:6px 12px; }
+  #Mainh1{ font-size:2.6em; }
+  #projects{ padding:0 12px 48px; }
+  #navlinks a.navcta{ margin-left:0; }
+}
