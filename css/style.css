@@ -362,6 +362,8 @@ z-index:2;
 .sriyantra{ background:conic-gradient(from 0deg at 50% 28%, transparent 0 0), radial-gradient(circle at 50% 28%, #f2c45a 0 1.5%, transparent 2%), radial-gradient(circle at 50% 28%, transparent 0 10%, rgba(242,196,90,.55) 10.5% 11%, transparent 11.5% 16%, rgba(242,196,90,.3) 16.5% 17%, transparent 17.5%), radial-gradient(circle at 50% 30%, rgba(180,40,60,.35), transparent 60%), linear-gradient(#1c0d14, #08040a); }
 .sloww{ grid-column:1 / -1; background:radial-gradient(circle 90px at 50% 32%, rgba(255,255,255,.18) 0 40%, transparent 42% 62%, rgba(255,255,255,.09) 64% 84%, transparent 86%), linear-gradient(160deg, #46657f, #2c4458); }
 
+.blooom{ grid-column:1 / -1; background:radial-gradient(circle at 50% 30%, #fde68a 0 3%, transparent 3.5%), radial-gradient(circle at 50% 30%, transparent 0 7%, rgba(249,168,212,.85) 7.5% 8.6%, transparent 9.1%), radial-gradient(circle at 50% 28%, rgba(52,211,153,.35), transparent 60%), linear-gradient(160deg, #047857, #022c22); }
+
 @media(max-width:900px){
   #projects{ grid-template-columns:repeat(2, 1fr); }
 }

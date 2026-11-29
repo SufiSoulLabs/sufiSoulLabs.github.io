@@ -21,5 +21,5 @@ Licensed under the MIT License (see `LICENSE`).
 ## More from the lab
 
 The home page also links these project repos:
-[Mula](https://sufisoullabs.github.io/Mula/), [Hachi](https://sufisoullabs.github.io/Hachi/)
-and [Sloww](https://github.com/SufiSoulLabs/sloww).
+[Mula](https://sufisoullabs.github.io/Mula/), [Hachi](https://sufisoullabs.github.io/Hachi/),
+[Sloww](https://github.com/SufiSoulLabs/sloww) and [Blooom](https://sufisoullabs.github.io/Blooom/).
