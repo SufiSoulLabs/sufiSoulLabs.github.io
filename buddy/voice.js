@@ -32,7 +32,7 @@ async function grab(url, onBytes) {
 function load(name) {
   if (cur && cur.name === name) return Promise.resolve(cur);
   if (loading && loading.name === name) return loading.p;
-  const key = VOICES[name] || VOICES.alan, seen = {};
+  const key = VOICES[name] || VOICES.bryce, seen = {};
   const prog = k => (a, b) => {
     seen[k] = [a, b || a];
     let x = 0, y = 0; for (const s in seen) { x += seen[s][0]; y += seen[s][1]; }

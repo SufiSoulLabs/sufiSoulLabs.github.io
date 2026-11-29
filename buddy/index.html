@@ -316,8 +316,8 @@
           <input type="range" id="pace" min="0" max="100" step="1" aria-label="Speaking pace"></div>
         <div class="pref"><div><b>AI voice</b><small id="kvSub"></small></div><button class="switch" id="kvBtn" role="switch" aria-checked="false" aria-label="AI voice"></button></div>
         <div class="pref" id="kvRow"><div><b>Speaker</b></div><select id="kvSel" aria-label="AI voice speaker">
-          <option value="alan">Alan · British, deepest</option><option value="joe">Joe · American, deep</option>
-          <option value="norman">Norman · American, narrator</option><option value="bryce">Bryce · American</option>
+          <option value="bryce">Bryce · American</option><option value="alan">Alan · British, deepest</option>
+          <option value="joe">Joe · American, deep</option><option value="norman">Norman · American, narrator</option>
           <option value="john">John · American</option><option value="ryan">Ryan · American</option>
           <option value="northern">Northern · British</option></select></div>
         <div class="pref" id="voiceRow"><div><b>Voice</b><small>Voices installed on this phone.</small></div><select id="voiceSel" aria-label="Voice"></select></div>
@@ -1053,7 +1053,7 @@
 
   // ---------- AI voice (Kokoro, on the phone) ----------
   var kv = {
-    on: store.get('pip.kv', false), voice: store.get('pip.kvVoice2', 'alan'), state: 'off', pct: 0,
+    on: store.get('pip.kv', false), voice: store.get('pip.kvVoice3', 'bryce'), state: 'off', pct: 0,
     w: null, id: 0, job: null, srcs: [], chainOut: null, announce: false,
     worker() {
       if (!this.w) {
@@ -1142,7 +1142,7 @@
     kv.ui();
   };
   $('kvSel').onchange = e => {
-    kv.voice = e.target.value; store.set('pip.kvVoice2', kv.voice); kv.cancel();
+    kv.voice = e.target.value; store.set('pip.kvVoice3', kv.voice); kv.cancel();
     kv.state = 'off'; kv.announce = true; kv.load();          // a different speaker is a separate download
   };
   kv.ui();
