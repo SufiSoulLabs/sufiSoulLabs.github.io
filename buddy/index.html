@@ -310,7 +310,7 @@
         <div class="pref"><div><b id="camLbl">Eyes follow you</b><small id="camSub"></small></div><button class="switch" id="camBtn" role="switch" aria-checked="false" aria-labelledby="camLbl"></button></div>
         <div class="pref"><div><b id="earLbl">Hands-free “Hey Pip”</b><small id="earSub"></small></div><button class="switch" id="earBtn" role="switch" aria-checked="false" aria-labelledby="earLbl"></button></div>
         <div class="pref"><div><b>Voice tone</b></div><div class="seg" id="toneSeg" role="group" aria-label="Voice tone">
-          <button data-tone="deep">Deep</button><button data-tone="calm">Calm</button><button data-tone="bright">Bright</button></div></div>
+          <button data-tone="alpha">Alpha</button><button data-tone="deep">Deep</button><button data-tone="calm">Calm</button></div></div>
         <div class="pref" id="voiceRow"><div><b>Voice</b><small>Voices installed on this phone.</small></div><select id="voiceSel" aria-label="Voice"></select></div>
         <div class="pref"><div><b id="deskLbl">Desk mode</b><small id="deskSub"></small></div><button class="switch" id="deskBtn" role="switch" aria-checked="true" aria-labelledby="deskLbl"></button></div>
       </div>
@@ -832,16 +832,19 @@
   // English voice, unless the text has Hindi script in it (your own words in a note), so those get read out properly
   const DEVA = /[\u0900-\u097F]/;
   // voice tone: pitch and speed. "calm" is a grown-up, natural voice
-  const TONES = { deep: [.78, .96], calm: [.95, 1], bright: [1.25, 1.04] };
-  let tone = store.get('pip.tone', 'calm'), voicePick = store.get('pip.voice', '');
+  // pitch and speed. "alpha" is the default: low, slow and unhurried
+  const TONES = { alpha: [.55, .9], deep: [.72, .94], calm: [.9, .98] };
+  let tone = store.get('pip.tone2', 'alpha'), voicePick = store.get('pip.voice', '');
+  if (!TONES[tone]) tone = 'alpha';
+  // a male voice when the phone offers one (Android's Google voices only give codes; these are the male ones)
+  const MALE = /\bmale\b|\bman\b|david|mark|daniel|george|ravi|rishi|hemant|guy|en-in-x-(?:end|ene)|en-gb-x-(?:rjs|gbd)|en-us-x-(?:iom|iol|tpd)|en-au-x-(?:aub|aud)/i;
   const englishVoices = () => voices.filter(v => /^en/i.test(v.lang));
   function pickVoice(text) {
     if (!DEVA.test(text) && voicePick) { const v = voices.find(v => v.voiceURI === voicePick); if (v) return v; }
     const want = DEVA.test(text) ? ['hi-IN', 'hi', 'en-IN'] : ['en-IN', 'en-GB', 'en-US', 'en'];
-    for (const w of want) {
-      const v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()));
-      if (v) return v;
-    }
+    const of = w => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()));
+    if (!DEVA.test(text)) for (const w of want) { const v = of(w).find(v => MALE.test(v.name + ' ' + v.voiceURI) && !/female|woman/i.test(v.name)); if (v) return v; }
+    for (const w of want) { const v = of(w)[0]; if (v) return v; }
     return null;
   }
   function say(text, mood = 'talk', after) {
@@ -1014,7 +1017,7 @@
   // ---------- voice settings ----------
   function syncTone() { document.querySelectorAll('#toneSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === tone)); }
   document.querySelectorAll('#toneSeg button').forEach(b => b.onclick = () => {
-    tone = b.dataset.tone; store.set('pip.tone', tone); syncTone(); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk');
+    tone = b.dataset.tone; store.set('pip.tone2', tone); syncTone(); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk');
   });
   function fillVoices() {
     const sel = $('voiceSel'), list = englishVoices();
