@@ -436,6 +436,7 @@ a:hover{ color:var(--accent); }
 .projectlist.app span, .projectlist.repo span{ font-weight:500; font-size:.95em; line-height:1.45; }
 #Labh3{ background:none; color:rgba(255,255,255,.6); font-family:Inter, sans-serif; font-weight:600; font-size:.85em; letter-spacing:.14em; text-transform:uppercase; padding:36px 0 4px; }
 .ripple{ grid-column:1 / -1; background:radial-gradient(circle at 50% 36%, transparent 0 6%, rgba(126,200,227,.5) 6.5% 7%, transparent 7.5% 13%, rgba(126,200,227,.3) 13.5% 14%, transparent 14.5% 21%, rgba(126,200,227,.15) 21.5% 22%, transparent 22.5%), linear-gradient(160deg, #123a4f, #0a1f2c); }
+.humsufferer{ grid-column:1 / -1; background:radial-gradient(circle at 50% 30%, #f4efe6 0 4%, transparent 4.5%), radial-gradient(circle at 50% 30%, transparent 0 9%, rgba(94,234,212,.45) 9.5% 10%, transparent 10.5%), radial-gradient(circle at 50% 25%, rgba(13,148,136,.45), transparent 60%), linear-gradient(160deg, #0f3d3a, #06201e); }
 
 /* contact */
 #Contact_me{ background:var(--paper); height:auto; padding-bottom:64px; text-align:center; }
