@@ -358,12 +358,7 @@ z-index:2;
 .projectlist.private:hover{ border-color:white; }
 .Mula{ background:radial-gradient(circle at 50% 28%, #e0a24a 0 8%, transparent 8.5%), linear-gradient(#2f5d2a, #173016); }
 .Hachi{ background:radial-gradient(circle at 50% 36%, #ffd9a0 0 9%, transparent 9.5%), linear-gradient(135deg, #6b4bd6, #1c1240); }
-.sloww{ background:radial-gradient(circle at 50% 40%, rgba(255,255,255,.18) 0 18%, transparent 18.5% 26%, rgba(255,255,255,.08) 26.5% 34%, transparent 34.5%), #3c5a73; }
-.equilens{ background:repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 32px), linear-gradient(160deg, #0f3b52, #061722); }
-.dmaudit, .dmstudio, .dmv2{ background:linear-gradient(135deg, #e9dcc4, #c9b48f); }
-.dmaudit span, .dmstudio span, .dmv2 span{ color:#2a1f12; }
-.syrmap{ background:repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 22px), #4a3626; }
-.syrmap span{ color:#f4efe2; }
+.sloww{ grid-column:1 / -1; background:radial-gradient(circle at 50% 40%, rgba(255,255,255,.18) 0 18%, transparent 18.5% 26%, rgba(255,255,255,.08) 26.5% 34%, transparent 34.5%), #3c5a73; }
 
 @media(max-width:900px){
   #projects{ grid-template-columns:repeat(2, 1fr); }

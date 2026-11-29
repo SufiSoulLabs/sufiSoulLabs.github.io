@@ -20,8 +20,6 @@ Licensed under the MIT License (see `LICENSE`).
 
 ## More from the lab
 
-The home page also links every other project repo:
-[Mula](https://sufisoullabs.github.io/Mula/), [Hachi](https://sufisoullabs.github.io/Hachi/),
-[Sloww](https://github.com/SufiSoulLabs/sloww), [EquiLens India Quant](https://github.com/SufiSoulLabs/equilens-india-quant),
-[Dollar Mechanics](https://sufisoullabs.github.io/dollar-mechanics-audit/), plus the private repos
-dollar-mechanics-studio, dollar-mechanics-v2 and syr-map-undp-syria (shown without links).
+The home page also links these project repos:
+[Mula](https://sufisoullabs.github.io/Mula/), [Hachi](https://sufisoullabs.github.io/Hachi/)
+and [Sloww](https://github.com/SufiSoulLabs/sloww).
