@@ -346,49 +346,49 @@
   // ---------- text ----------
   const T = {
     en: {
-      hi: ["Hi! Tap me and talk.", "Hello hello! What's up?", "Hey! I'm all ears."],
-      saved: n => [`Got it! Saved: "${n}"`, `Noted! "${n}"`, `Saved it. "${n}"`],
-      none: "You don't have any notes yet. Say \"note\" and then anything.",
+      hi: ["Yes?", "I'm listening. It's most of what I do.", "Go on, then.", "You rang."],
+      saved: n => [`Noted: "${n}". I'll remember it so you don't have to.`, `Saved: "${n}". Another thing off your mind and onto mine.`, `Got it: "${n}". Filed under things you'll ask me about later.`, `Noted: "${n}".`],
+      none: ["No notes. Either you remember everything, or nothing happened. Say \"note\" and then anything.", "Nothing saved yet. Say \"note\" and then the thing."],
       count: n => `You have ${n} note${n === 1 ? '' : 's'}.`,
-      latest: "Here are the latest ones.",
-      deleted: n => `Deleted: "${n}"`,
-      nothingDel: "There's nothing to delete.",
-      time: s => `It's ${s}.`,
+      latest: "Here are the recent ones.",
+      deleted: n => [`Deleted: "${n}". It's as if it never happened.`, `Gone: "${n}".`],
+      nothingDel: "There's nothing to delete. Very tidy of you.",
+      time: s => [`It's ${s}.`, `It's ${s}. Same as on the top of your screen, but now with a voice.`, `${s}. Time flies, apparently.`],
       date: s => `Today is ${s}.`,
-      how: "I'm great! Just happy to be in your pocket.",
-      name: "I'm Pip! Your pocket buddy.",
-      thanks: "Anytime!",
-      help: "Say \"note\" and then your note, or \"remind me in 10 minutes to\" and then anything. I can also read your notes and reminders, and tell you the time and the weather. In Settings you can turn on hands-free “Hey Pip” and let my eyes follow you.",
-      remSet: (w, n) => `Okay! I'll remind you ${w}: "${n}"`,
-      remWhen: "Sure. When should I remind you? For example, \"in 10 minutes\" or \"at 6 pm\".",
-      remNow: n => `Hey! Reminder: ${n}`,
-      remMissed: n => `While I was away, you missed a reminder: ${n}`,
-      remNone: "You have no reminders set.",
-      snoozed: w => `Snoozed. I'll remind you again ${w}.`,
-      noSnooze: "There's nothing to snooze right now.",
+      how: ["Fine. I'm two glowing rectangles. Expectations are low.", "Doing well, thanks. No complaints that anyone would listen to.", "Running smoothly. Which is more than I can say for your battery."],
+      name: ["I'm Pip. I live in your phone. The rent is very reasonable.", "Pip. Notes, reminders, and the occasional remark."],
+      thanks: ["Don't mention it. Really, it's fine.", "Of course.", "That's what I'm here for. Mostly."],
+      help: "Say \"note\" and then the note, or \"remind me in 10 minutes to\" and then the thing. I can read your notes and reminders back, and tell you the time and the weather. In Settings you can turn on hands-free “Hey Pip”, or let me watch you through the camera. Politely.",
+      remSet: (w, n) => [`Fine. I'll remind you ${w}: "${n}"`, `Done. ${cap(w)}, I'll bring up "${n}". You're welcome in advance.`, `Okay. "${n}", ${w}. Leave it with me.`],
+      remWhen: "And when should I nag you? Say something like \"in 10 minutes\" or \"at 6 pm\".",
+      remNow: n => [`Reminder: ${n}. You asked for this.`, `It's time: ${n}.`, `Reminder: ${n}. Don't shoot the messenger.`],
+      remMissed: n => `While I was closed, you missed a reminder: ${n}. Hardly my fault.`,
+      remNone: ["No reminders. You're on your own.", "Nothing scheduled. Enjoy it while it lasts."],
+      snoozed: w => [`Snoozed. I'll bring it up again ${w}.`, `Fine, ${w}. The problem isn't going anywhere.`],
+      noSnooze: "There's nothing to snooze. Bold of you to try.",
       daily: "every day",
-      clearAsk: n => `Delete all ${n} notes? Say "yes" to confirm.`,
-      cleared: "Done. All notes deleted.",
-      kept: "Okay, I kept your notes.",
+      clearAsk: n => `Delete all ${n} notes? Say "yes" if you really mean it.`,
+      cleared: "Done. All notes deleted. A fresh start.",
+      kept: "Okay, I kept them. Probably wise.",
       found: (n, q) => `Found ${n} note${n === 1 ? '' : 's'} about "${q}".`,
-      notFound: q => `I couldn't find any note about "${q}".`,
+      notFound: q => `Nothing about "${q}". Maybe you only thought about writing it down.`,
       alerts: "Turn on reminder alerts",
-      alertsOn: "Alerts are on. I'll ping you even from the notification bar.",
-      alertsOff: "Alerts are blocked. You can allow them in Chrome's site settings.",
-      jokes: ["Why did the robot go on holiday? It needed to recharge.", "I told my phone a joke. It didn't laugh. No sense of humour, only a sense of touch.", "What do you call a sleeping robot? A nap-top.", "My battery and I have one thing in common. We both get low by evening."],
-      love: "Aww. I'm just two glowing eyes, but I like you too.",
+      alertsOn: "Alerts are on. Now I can bother you from the notification bar too.",
+      alertsOff: "Alerts are blocked. You can allow them in Chrome's site settings, if you change your mind.",
+      jokes: ["I'd tell you a joke about Wi-Fi, but you'd have to be in range.", "My battery and I have one thing in common. We both give up around nine p.m.", "I asked the cloud for a joke. It said it would get back to me.", "I'm not saying I'm smart, but I've never once forgotten to charge myself. Mostly because I can't.", "Parallel lines have so much in common. It's a shame they'll never meet."],
+      love: ["That's kind. I'm two glowing rectangles, but I'll take it.", "Noted. Not as a note, just noted."],
       remCount: n => `You have ${n} reminder${n === 1 ? '' : 's'}.`,
-      remGone: n => `Cancelled the reminder: "${n}"`,
+      remGone: n => [`Cancelled: "${n}". Must not have been important.`, `Cancelled the reminder: "${n}".`],
       remWord: "Reminder", timerWord: "Timer is done", alarmWord: "Alarm",
       remTitle: "Reminders", notesHead: "Notes", remHint: "Keep Pip open to be reminded on time.",
-      dizzy: ["Whoa! I'm dizzy!", "Hey, easy!", "Wheee! Okay, stop."],
-      greet: h => h < 5 ? "You're up late!" : h < 12 ? "Good morning!" : h < 17 ? "Good afternoon!" : "Good evening!",
-      sleep: "Okay, nap time. Tap me to wake me up.",
-      unknown: "Hmm, I only know a few tricks so far. Want me to save that as a note?",
-      emptyNote: "What should I note? Say \"note\" and then the note.",
-      noMic: "I can't hear on this browser. Type to me instead!",
+      dizzy: ["Was that necessary?", "I'm going to need a minute.", "Please don't do that.", "Fun for one of us."],
+      greet: h => h < 5 ? "You're up late." : h < 12 ? "Morning." : h < 17 ? "Afternoon." : "Evening.",
+      sleep: ["Right. I'll be resting my eyes. Tap me if anything important happens.", "Goodnight. Try not to need anything."],
+      unknown: ["I didn't quite get that. Want me to save it as a note instead?", "No idea what that means, but I can write it down if you like.", "That's beyond me for now. Shall I note it?"],
+      emptyNote: "Note what, exactly? Say \"note\" and then the thing.",
+      noMic: "I can't hear on this browser. Typing works, though.",
       micDenied: "I need the microphone to hear you. Allow it in your browser's site settings.",
-      noSpeech: "I didn't hear anything. Try again?",
+      noSpeech: ["I didn't hear anything. Try again?", "Silence. Very relaxing, but not much to go on."],
       listening: "Listening…",
       chip: "Save that as a note", sounds: "Sounds",
       title: "Your notes",
@@ -399,11 +399,11 @@
       cam: "Eyes follow you", camSub: "Pip watches through the front camera: it looks at you, notices when you leave, and smiles back. Nothing is saved or sent.",
       ear: "Hands-free “Hey Pip”", earSub: "Say “Hey Pip” and then anything, without tapping. Works while Pip is open, and uses more battery.",
       desk: "Desk mode", deskSub: "Turn the phone sideways on a stand: Pip shows a clock and weather, dims at night and reacts to sounds in the room.",
-      camOn: "I can see you now!", camOff: "Okay, eyes closed.", camDenied: "I need the camera to see you. Allow it in Chrome's site settings.",
-      earOn: "Okay! Just say “Hey Pip” whenever you need me.", earOff: "Okay, I'll wait for a tap.",
-      back: ["Oh, you're back!", "There you are!", "Welcome back!"],
-      wxAsk: "Show weather", wxNeed: "Let me know where you are and I'll check the weather.", wxFail: "I couldn't get the weather right now.",
-      wxSay: (tp, d, hi, lo, rain) => `It's ${tp} degrees, ${d.toLowerCase()}. Today, a high of ${hi} and a low of ${lo}.${rain >= 50 ? ' Take an umbrella!' : ''}`,
+      camOn: ["I can see you now. Don't worry, I'm not judging. Much.", "Ah, there you are."], camOff: "Fine. Eyes closed.", camDenied: "I need the camera to see you. Allow it in Chrome's site settings.",
+      earOn: "Okay. Say “Hey Pip” whenever you need me. I'll be here. Obviously.", earOff: "Okay. Back to tapping.",
+      back: ["Oh, you're back.", "There you are. I wasn't worried.", "Welcome back. Nothing happened. It never does."],
+      wxAsk: "Show weather", wxNeed: "Let me know where you are and I'll check the weather.", wxFail: "I couldn't get the weather. You could always look out of a window.",
+      wxSay: (tp, d, hi, lo, rain) => `It's ${tp} degrees, ${d.toLowerCase()}. Today, a high of ${hi} and a low of ${lo}.${rain >= 50 ? ` ${rain} percent chance of rain, so take an umbrella. Or don't, and learn something.` : tp >= 38 ? ' In other words, hot. Drink some water.' : ''}`,
       wx: { clear: "Clear", partly: "Partly cloudy", cloud: "Cloudy", fog: "Hazy", drizzle: "Drizzle", rain: "Rain", snow: "Snow", storm: "Thunderstorm" },
       hl: (hi, lo) => `High ${hi}° · Low ${lo}°`, rainPct: n => `${n}% rain`,
       hearRoom: "Let Pip hear the room", next: "Next",
@@ -845,6 +845,7 @@
     return null;
   }
   function say(text, mood = 'talk', after) {
+    text = pick(text);
     caption.textContent = text;
     caption.classList.remove('in', 'old'); void caption.offsetWidth; caption.classList.add('in');
     clearTimeout(say.old); say.old = setTimeout(() => caption.classList.add('old'), 9000);
@@ -926,8 +927,8 @@
     chip.textContent = t().chip;
     renderNotes();
   }
-  $('enBtn').onclick = () => { setLang('en'); say("Okay, I'm listening for English.", 'happy'); };
-  $('hiBtn').onclick = () => { setLang('hi'); say("Okay, speak to me in Hindi. I'll answer in English.", 'happy'); };
+  $('enBtn').onclick = () => { setLang('en'); say("Okay. English it is.", 'happy'); };
+  $('hiBtn').onclick = () => { setLang('hi'); say("Okay, speak Hindi. I'll understand you, and answer in English, like a slightly snobbish relative.", 'happy'); };
   mic.onclick = () => { sfx.unlock(); listen(); };
   $('helpBtn').onclick = () => say(t().help, 'talk');
   let chipAction = null;
@@ -1013,7 +1014,7 @@
   // ---------- voice settings ----------
   function syncTone() { document.querySelectorAll('#toneSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === tone)); }
   document.querySelectorAll('#toneSeg button').forEach(b => b.onclick = () => {
-    tone = b.dataset.tone; store.set('pip.tone', tone); syncTone(); say("Hi, this is how I sound now.", 'talk');
+    tone = b.dataset.tone; store.set('pip.tone', tone); syncTone(); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk');
   });
   function fillVoices() {
     const sel = $('voiceSel'), list = englishVoices();
@@ -1022,7 +1023,7 @@
     for (const v of list) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`; sel.append(o); }
     sel.value = list.some(v => v.voiceURI === voicePick) ? voicePick : '';
   }
-  $('voiceSel').onchange = e => { voicePick = e.target.value; store.set('pip.voice', voicePick); say("Hi, this is how I sound now.", 'talk'); };
+  $('voiceSel').onchange = e => { voicePick = e.target.value; store.set('pip.voice', voicePick); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk'); };
   syncTone(); fillVoices();
 
   // ---------- the face ----------
@@ -1695,7 +1696,7 @@
     sfx.unlock(); sfx.play('wake'); face.flash('surprised', 600);
     cam.start(); ears.start();
     try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (_) {}
-    say(out === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hi! I'm Pip. Tap me and talk!", 'happy');
+    say(out === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hello. I'm Pip. Tap me and talk, and I'll pretend it's the highlight of my day.", 'happy');
   };
   if (store.get('pip.welcomed', false)) $('hello').classList.add('hidden');
   // things that use the camera or mic stop when Pip is in the background, and come back when it's open
