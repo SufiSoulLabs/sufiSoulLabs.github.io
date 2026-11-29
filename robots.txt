@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://joestilllives.github.io/sitemap.xml
+Sitemap: https://sufisoullabs.github.io/sitemap.xml

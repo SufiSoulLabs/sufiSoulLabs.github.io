@@ -191,7 +191,7 @@ var Formats = (function () {
     var stamp = icsStamp(new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')), n = 0;
     keep(lists, opts).forEach(function (l) {
       l.tasks.forEach(function (t) {
-        var uid = 'carryover-' + (t.id || ++n) + '@joestilllives.github.io';
+        var uid = 'carryover-' + (t.id || ++n) + '@sufisoullabs.github.io';
         lines.push('BEGIN:VTODO', 'UID:' + uid, 'DTSTAMP:' + stamp, 'SUMMARY:' + icsText(t.title));
         if (t.notes) lines.push('DESCRIPTION:' + icsText(t.notes + (t.links.length ? '\n\n' + t.links.join('\n') : '')));
         lines.push('CATEGORIES:' + icsText(l.name));
