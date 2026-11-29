@@ -314,6 +314,12 @@
           <input type="range" id="depth" min="0" max="100" step="1" aria-label="Voice depth"></div>
         <div class="pref slide"><div><b>Pace</b><small>Slower sounds more in charge.</small></div>
           <input type="range" id="pace" min="0" max="100" step="1" aria-label="Speaking pace"></div>
+        <div class="pref"><div><b>AI voice</b><small id="kvSub"></small></div><button class="switch" id="kvBtn" role="switch" aria-checked="false" aria-label="AI voice"></button></div>
+        <div class="pref" id="kvRow"><div><b>Speaker</b></div><select id="kvSel" aria-label="AI voice speaker">
+          <option value="bryce">Bryce · American</option><option value="alan">Alan · British, deepest</option>
+          <option value="joe">Joe · American, deep</option><option value="norman">Norman · American, narrator</option>
+          <option value="john">John · American</option><option value="ryan">Ryan · American</option>
+          <option value="northern">Northern · British</option></select></div>
         <div class="pref" id="voiceRow"><div><b>Voice</b><small>Voices installed on this phone.</small></div><select id="voiceSel" aria-label="Voice"></select></div>
         <div class="pref"><div><b id="deskLbl">Desk mode</b><small id="deskSub"></small></div><button class="switch" id="deskBtn" role="switch" aria-checked="true" aria-labelledby="deskLbl"></button></div>
       </div>
@@ -856,6 +862,18 @@
     clearTimeout(say.old); say.old = setTimeout(() => caption.classList.add('old'), 9000);
     if (mood === 'oops') sfx.play('oops');
     face.set(mood === 'talk' ? 'talk' : mood);
+    const finish = () => setTimeout(() => { if (face.state !== 'sleep' && face.state !== 'listen') face.set('idle'); after && after(); }, 500);
+    kv.cancel();
+    // the AI voice, when it's on and downloaded (Hindi script still goes to the phone's voice)
+    if (kv.usable() && !DEVA.test(text)) {
+      try { speechSynthesis.cancel(); } catch (_) {}
+      ears.mute(15000);
+      kv.speak(text.replace(/[“”"]/g, ''), {
+        start: () => { face.talking(true); ears.mute(); },
+        end: () => { face.talking(false); ears.mute(700); finish(); },
+      });
+      return;
+    }
     if (!('speechSynthesis' in window)) { setTimeout(() => { face.set('idle'); after && after(); }, 1800); return; }
     try {
       speechSynthesis.cancel(); ears.mute(4000);
@@ -877,9 +895,9 @@
   let rec = null, listening = false;
   function listen() {
     if (!SR) { showType(true); return say(t().noMic, 'thinking'); }
-    if (ears.running) { try { speechSynthesis.cancel(); } catch (_) {} ears.armed ? ears.disarm(true) : ears.arm(true); return; }
+    if (ears.running) { kv.cancel(); try { speechSynthesis.cancel(); } catch (_) {} ears.armed ? ears.disarm(true) : ears.arm(true); return; }
     if (listening) { rec && rec.stop(); return; }
-    try { speechSynthesis.cancel(); } catch (_) {}
+    kv.cancel(); try { speechSynthesis.cancel(); } catch (_) {}
     room.pause(true);
     rec = new SR();
     rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
@@ -1031,6 +1049,103 @@
   }
   $('voiceSel').onchange = e => { voicePick = e.target.value; store.set('pip.voice', voicePick); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk'); };
   syncTone(); fillVoices();
+
+
+  // ---------- AI voice (Kokoro, on the phone) ----------
+  var kv = {
+    on: store.get('pip.kv', false), voice: store.get('pip.kvVoice3', 'bryce'), state: 'off', pct: 0,
+    w: null, id: 0, job: null, srcs: [], chainOut: null, announce: false,
+    worker() {
+      if (!this.w) {
+        this.w = new Worker('voice.js');
+        this.w.onmessage = e => this.msg(e.data);
+        this.w.onerror = () => this.fail();
+      }
+      return this.w;
+    },
+    load() {
+      if (!this.on || this.state === 'ready' || this.state === 'loading') return;
+      this.state = 'loading'; this.pct = 0; this.ui();
+      try { this.worker().postMessage({ type: 'load', voice: this.voice }); } catch (_) { this.fail(); }
+    },
+    fail() { this.state = 'error'; this.w = null; this.ui(); if (this.job) { const j = this.job; this.job = null; j.hooks.end(); } },
+    msg(d) {
+      if (d.type === 'progress') { this.pct = d.pct; this.ui(); }
+      else if (d.type === 'ready') {
+        this.state = 'ready'; this.ui();
+        if (this.announce) { this.announce = false; say(["There. That's my real voice. Much better.", "Ah. That's more like it."], 'happy'); }
+      }
+      else if (d.type === 'error') this.fail();
+      else if (d.type === 'audio') this.play(d);
+    },
+    // ready, and the audio system has been unlocked by a tap (otherwise the phone's voice is used)
+    usable() { return this.on && this.state === 'ready' && sfx.ac && sfx.ac.state === 'running'; },
+    // the Depth slider lowers the AI voice too: play it slower, and have it speak faster to keep the pace
+    factor() { return .8 + .2 * clamp((pitch - .1) / .9, 0, 1); },
+    out() {
+      if (!this.chainOut) {               // a touch more chest
+        const ac = sfx.ac, f = ac.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 200; f.gain.value = 4;
+        const g = ac.createGain(); g.gain.value = .95; f.connect(g); g.connect(ac.destination); this.chainOut = f;
+      }
+      return this.chainOut;
+    },
+    speak(text, hooks) {
+      const id = ++this.id, f = this.factor();
+      // split into sentences so Pip starts talking after the first one is ready
+      const parts = [];
+      for (const p of text.match(/[^.!?…]+[.!?…]*\s*/g) || [text]) {
+        if (parts.length && parts[parts.length - 1].length < 14) parts[parts.length - 1] += p; else parts.push(p);
+      }
+      const clean = parts.map(p => p.trim()).filter(Boolean);
+      this.job = { id, n: clean.length, next: 0, buf: {}, hooks, started: false, t: 0, f, last: null };
+      if (!clean.length) { const j = this.job; this.job = null; return hooks.end(); }
+      clean.forEach((p, seq) => this.worker().postMessage({ type: 'say', id, seq, text: p, voice: this.voice, speed: clamp(rate / f, .6, 1.6) }));
+    },
+    play(d) {
+      const j = this.job; if (!j || d.id !== j.id) return;
+      j.buf[d.seq] = d;
+      const ac = sfx.ac;
+      while (j.buf[j.next]) {
+        const x = j.buf[j.next]; delete j.buf[j.next]; j.next++;
+        if (x.error || !x.pcm || !x.pcm.length) continue;
+        const b = ac.createBuffer(1, x.pcm.length, x.rate); b.copyToChannel(x.pcm, 0);
+        const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = j.f; s.connect(this.out());
+        const at = Math.max(ac.currentTime + .03, j.t); s.start(at);
+        j.t = at + b.duration / j.f + .1; j.last = s; this.srcs.push(s);
+        if (!j.started) { j.started = true; j.hooks.start(); }
+      }
+      if (j.next === j.n) {                  // everything is queued: finish when the last bit has played
+        const done = () => { if (this.job === j) { this.job = null; this.srcs = []; j.hooks.end(); } };
+        if (j.last) j.last.onended = done; else done();
+      }
+    },
+    cancel() {
+      if (this.job) { this.job = null; if (this.w) this.w.postMessage({ type: 'cancel', id: this.id }); }
+      for (const s of this.srcs) { try { s.onended = null; s.stop(); } catch (_) {} }
+      this.srcs = [];
+    },
+    ui() {
+      $('kvBtn').setAttribute('aria-checked', this.on);
+      $('kvRow').classList.toggle('hidden', !this.on);
+      $('kvSel').value = this.voice;
+      $('kvSub').textContent = !this.on ? 'A natural, deeper voice that runs on your phone. Downloads once (about 80 MB, best on Wi-Fi), then works offline. Free, and nothing is sent anywhere.'
+        : this.state === 'loading' ? `Downloading the voice… ${this.pct}%. Keep Pip open. Until it's done, I'll use the phone's voice.`
+        : this.state === 'error' ? "The voice didn't load. Check your internet and switch it off and on again."
+        : this.state === 'ready' ? 'On.' : '';
+    },
+  };
+  $('kvBtn').onclick = () => {
+    sfx.unlock();
+    kv.on = !kv.on; store.set('pip.kv', kv.on);
+    if (kv.on) { kv.announce = true; if (kv.state === 'error') kv.state = 'off'; kv.load(); say("Downloading my better voice. Give me a minute.", 'happy'); }
+    else { kv.cancel(); say("Back to the old voice. If you insist.", 'idle'); }
+    kv.ui();
+  };
+  $('kvSel').onchange = e => {
+    kv.voice = e.target.value; store.set('pip.kvVoice3', kv.voice); kv.cancel();
+    kv.state = 'off'; kv.announce = true; kv.load();          // a different speaker is a separate download
+  };
+  kv.ui();
 
   // ---------- the face ----------
   // Two glowing eyes with real eyelids. Every value moves on a spring, so expressions blend instead of switching.
@@ -1700,7 +1815,7 @@
     $('hello').classList.add('hidden');
     store.set('pip.welcomed', true);
     sfx.unlock(); sfx.play('wake'); face.flash('surprised', 600);
-    cam.start(); ears.start();
+    cam.start(); ears.start(); kv.load();
     try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (_) {}
     say(out === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hello. I'm Pip. Tap me and talk, and I'll pretend it's the highlight of my day.", 'happy');
   };
@@ -1712,13 +1827,13 @@
       cam.start(); ears.start(); room.sync(); desk.changed();
     } else { cam.stop(); room.stop(); }
   });
-  if (store.get('pip.welcomed', false)) { cam.start(); ears.start(); }
+  if (store.get('pip.welcomed', false)) { cam.start(); ears.start(); kv.load(); }
   desk.changed();
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // test hook
-  window.pip = { handle, understand, parseWhen, cleanRem, checkRems, whenStr, get lastFired() { return lastFired; }, get notes() { return notes; }, get reminders() { return reminders; }, face, watch, cam, ears, room, wx, desk, get deskOn() { return deskOn; } };
+  window.pip = { handle, understand, parseWhen, cleanRem, checkRems, whenStr, get lastFired() { return lastFired; }, get notes() { return notes; }, get reminders() { return reminders; }, face, watch, cam, ears, room, wx, desk, kv, get deskOn() { return deskOn; } };
 })();
 </script>
 </body>
