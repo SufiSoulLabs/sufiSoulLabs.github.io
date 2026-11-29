@@ -163,6 +163,7 @@
   .switch::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
   .switch[aria-checked="true"] { background: var(--amber); }
   .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .pref.slide input { flex: none; width: 46%; accent-color: var(--amber); height: 28px; }
   .seg { flex: none; display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); }
   .seg button { appearance: none; border: 0; background: transparent; color: var(--faint); height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
   .seg button[aria-pressed="true"] { background: var(--amber); color: var(--on-amber); }
@@ -309,8 +310,10 @@
         <div class="pref"><div><b id="sfxLbl">Sounds</b></div><button class="switch" id="sfxBtn" role="switch" aria-checked="true" aria-labelledby="sfxLbl"></button></div>
         <div class="pref"><div><b id="camLbl">Eyes follow you</b><small id="camSub"></small></div><button class="switch" id="camBtn" role="switch" aria-checked="false" aria-labelledby="camLbl"></button></div>
         <div class="pref"><div><b id="earLbl">Hands-free “Hey Pip”</b><small id="earSub"></small></div><button class="switch" id="earBtn" role="switch" aria-checked="false" aria-labelledby="earLbl"></button></div>
-        <div class="pref"><div><b>Voice tone</b></div><div class="seg" id="toneSeg" role="group" aria-label="Voice tone">
-          <button data-tone="alpha">Alpha</button><button data-tone="deep">Deep</button><button data-tone="calm">Calm</button></div></div>
+        <div class="pref slide"><div><b>Depth</b><small>Drag left for a deeper voice. Pip speaks when you let go.</small></div>
+          <input type="range" id="depth" min="0" max="100" step="1" aria-label="Voice depth"></div>
+        <div class="pref slide"><div><b>Pace</b><small>Slower sounds more in charge.</small></div>
+          <input type="range" id="pace" min="0" max="100" step="1" aria-label="Speaking pace"></div>
         <div class="pref" id="voiceRow"><div><b>Voice</b><small>Voices installed on this phone.</small></div><select id="voiceSel" aria-label="Voice"></select></div>
         <div class="pref"><div><b id="deskLbl">Desk mode</b><small id="deskSub"></small></div><button class="switch" id="deskBtn" role="switch" aria-checked="true" aria-labelledby="deskLbl"></button></div>
       </div>
@@ -833,9 +836,8 @@
   const DEVA = /[\u0900-\u097F]/;
   // voice tone: pitch and speed. "calm" is a grown-up, natural voice
   // pitch and speed. "alpha" is the default: low, slow and unhurried
-  const TONES = { alpha: [.55, .9], deep: [.72, .94], calm: [.9, .98] };
-  let tone = store.get('pip.tone2', 'alpha'), voicePick = store.get('pip.voice', '');
-  if (!TONES[tone]) tone = 'alpha';
+  // voice: pitch 0.1 (very deep) .. 1 (normal), rate 0.7 (slow) .. 1.05. Default is low and unhurried.
+  let pitch = store.get('pip.pitch', .35), rate = store.get('pip.rate', .86), voicePick = store.get('pip.voice', '');
   // a male voice when the phone offers one (Android's Google voices only give codes; these are the male ones)
   const MALE = /\bmale\b|\bman\b|david|mark|daniel|george|ravi|rishi|hemant|guy|en-in-x-(?:end|ene)|en-gb-x-(?:rjs|gbd)|en-us-x-(?:iom|iol|tpd)|en-au-x-(?:aub|aud)/i;
   const englishVoices = () => voices.filter(v => /^en/i.test(v.lang));
@@ -860,7 +862,7 @@
       const u = new SpeechSynthesisUtterance(text.replace(/[“”"💖👋]/g, ''));
       const v = pickVoice(text); if (v) u.voice = v;
       u.lang = DEVA.test(text) ? 'hi-IN' : 'en-IN';
-      [u.pitch, u.rate] = TONES[tone] || TONES.calm;
+      u.pitch = pitch; u.rate = rate;
       u.onstart = () => { face.talking(true); ears.mute(); };
       u.onend = u.onerror = () => {
         face.talking(false); ears.mute(700);
@@ -1015,10 +1017,11 @@
   syncSfx();
 
   // ---------- voice settings ----------
-  function syncTone() { document.querySelectorAll('#toneSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tone === tone)); }
-  document.querySelectorAll('#toneSeg button').forEach(b => b.onclick = () => {
-    tone = b.dataset.tone; store.set('pip.tone2', tone); syncTone(); say(["This is how I sound now. Distinguished, I think.", "How's this? Too much gravitas?"], 'talk');
-  });
+  const sample = () => say(["This is how I sound now. Distinguished, I think.", "How's this? Enough gravitas?", "Pip. Pocket assistant. Unimpressed by most things."], 'talk');
+  const depth = $('depth'), pace = $('pace');
+  function syncTone() { depth.value = Math.round((pitch - .1) / .9 * 100); pace.value = Math.round((rate - .7) / .35 * 100); }
+  depth.onchange = () => { pitch = +(.1 + depth.value / 100 * .9).toFixed(2); store.set('pip.pitch', pitch); sample(); };
+  pace.onchange = () => { rate = +(.7 + pace.value / 100 * .35).toFixed(2); store.set('pip.rate', rate); sample(); };
   function fillVoices() {
     const sel = $('voiceSel'), list = englishVoices();
     $('voiceRow').classList.toggle('hidden', list.length < 2);       // nothing to choose if the phone has one voice
