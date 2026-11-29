@@ -12,173 +12,237 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://sufisoullabs.github.io/buddy/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#121214">
+<meta name="theme-color" content="#0A1428">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pip">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
-    --bg: #121214;
-    --ink: #f3ece2;
-    --soft: #9a948b;
-    --card: rgba(255,255,255,.07);
-    --line: rgba(255,255,255,.1);
-    --amber: #ffb43c;
+    --bg: #0A1428;
+    --bg2: #111E3A;
+    --ink: #F3EEE4;
+    --soft: rgba(243,238,228,.62);
+    --faint: rgba(243,238,228,.38);
+    --line: rgba(255,255,255,.09);
+    --glass: rgba(17,30,58,.55);
+    --amber: #E8A33D;
+    --amber-hi: #FFCB7A;
+    --on-amber: #1A1206;
+    --ease: cubic-bezier(.22,1,.36,1);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; height: 100%; overflow: hidden; color: var(--ink); background: var(--bg);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased;
     user-select: none; -webkit-user-select: none; overscroll-behavior: none;
   }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  button { font: inherit; color: inherit; }
+  svg { display: block; }
+  .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
+  /* top bar */
   .top {
     position: fixed; top: 0; left: 0; right: 0; z-index: 2;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: calc(env(safe-area-inset-top) + 12px) 16px 0;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
   }
-  .pill {
-    appearance: none; border: 1px solid var(--line); font: inherit; color: var(--ink);
-    background: var(--card); border-radius: 999px; padding: 10px 14px; font-size: 15px;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  .glass {
+    background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
-  .lang { display: flex; padding: 4px; gap: 2px; }
-  .lang button { appearance: none; border: 0; background: transparent; font: inherit; color: var(--soft);
-    padding: 6px 12px; border-radius: 999px; font-size: 15px; }
-  .lang button[aria-pressed="true"] { background: var(--amber); color: #1a1408; font-weight: 600; }
-  #notesBtn { display: flex; align-items: center; gap: 8px; }
-  #count { background: var(--amber); color: #1a1408; border-radius: 999px; min-width: 22px; height: 22px;
-    font-size: 13px; display: inline-grid; place-items: center; padding: 0 6px; font-weight: 700; }
+  .lang { display: flex; padding: 3px; border-radius: 999px; position: relative; }
+  .lang button { appearance: none; border: 0; background: transparent; color: var(--faint);
+    min-width: 46px; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: .02em;
+    transition: color .3s var(--ease), background .3s var(--ease); }
+  .lang button[aria-pressed="true"] { background: rgba(232,163,61,.16); color: var(--amber-hi); }
+  #notesBtn { appearance: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; color: var(--soft); }
+  #notesBtn .n { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #rcount { display: flex; align-items: center; gap: 4px; color: var(--amber-hi); font-weight: 600; font-variant-numeric: tabular-nums;
+    padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--line); }
+  #rcount:empty { display: none; }
+  #rcount .ic { width: 15px; height: 15px; }
 
+  /* bottom: what Pip says, what it heard, controls */
   .bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
-    padding: 0 16px calc(env(safe-area-inset-bottom) + 20px);
-    display: grid; justify-items: center; gap: 14px;
+    padding: 0 16px calc(env(safe-area-inset-bottom) + 22px);
+    display: grid; justify-items: center; gap: 12px;
   }
+  #heard { font-size: 14px; color: var(--faint); text-align: center; min-height: 1.3em; max-width: 520px; font-style: italic; }
   #caption {
-    min-height: 3.2em; max-width: 520px; width: 100%; text-align: center;
-    font-size: 19px; line-height: 1.4; font-weight: 600; padding: 0 8px;
+    min-height: 3em; max-width: 480px; width: 100%; text-align: center; text-wrap: balance;
+    font-size: 19px; line-height: 1.45; font-weight: 500; letter-spacing: -.01em; padding: 0 8px; color: var(--ink);
   }
-  #heard { font-size: 14px; color: var(--soft); text-align: center; min-height: 1.3em; max-width: 520px; }
-  #chip { display: none; }
-  #chip.show { display: inline-block; }
-  .row { display: flex; gap: 12px; align-items: center; }
+  #caption.in { animation: rise .5s var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+  #chip { display: none; appearance: none; border-radius: 999px; height: 38px; padding: 0 16px; font-size: 14px; font-weight: 500;
+    color: var(--amber-hi); border-color: rgba(232,163,61,.35); }
+  #chip.show { display: inline-flex; align-items: center; gap: 6px; animation: rise .4s var(--ease); }
+  .row { display: flex; gap: 22px; align-items: center; margin-top: 4px; }
+  .round { appearance: none; width: 48px; height: 48px; border-radius: 50%; padding: 0; display: grid; place-items: center; color: var(--soft);
+    transition: color .2s, transform .2s var(--ease); }
+  .round:active { transform: scale(.92); }
   #mic {
-    appearance: none; border: 0; width: 76px; height: 76px; border-radius: 50%;
-    background: var(--amber); color: #1a1408; display: grid; place-items: center;
-    box-shadow: 0 0 24px rgba(255,180,60,.25); transition: transform .15s;
+    appearance: none; border: 0; width: 72px; height: 72px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 35% 30%, var(--amber-hi), var(--amber) 70%); color: var(--on-amber);
+    display: grid; place-items: center; transition: transform .25s var(--ease);
+    box-shadow: 0 8px 28px rgba(232,163,61,.28), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  #mic:active { transform: scale(.94); }
-  #mic.live { animation: pulse 1.2s infinite; }
-  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(255,180,60,.5)} 100%{box-shadow:0 0 0 22px rgba(255,180,60,0)} }
-  .round { width: 52px; height: 52px; border-radius: 50%; padding: 0; display: grid; place-items: center; }
+  #mic .ic { width: 28px; height: 28px; stroke-width: 2; }
+  #mic:active { transform: scale(.93); }
+  #mic::before, #mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(232,163,61,.55); opacity: 0; pointer-events: none; }
+  #mic.live::before { animation: ring 1.8s var(--ease) infinite; }
+  #mic.live::after { animation: ring 1.8s var(--ease) .9s infinite; }
+  @keyframes ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.75); opacity: 0; } }
 
-  #typeBox { display: none; width: 100%; max-width: 520px; gap: 8px; }
-  #typeBox.show { display: flex; }
-  #typeBox input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
-    border: 1px solid var(--line); background: #1c1c20; color: var(--ink); }
-  #typeBox input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+  #typeBox { display: none; width: 100%; max-width: 480px; gap: 8px; }
+  #typeBox.show { display: flex; animation: rise .35s var(--ease); }
+  #typeBox input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 0 16px; height: 46px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(17,30,58,.7); color: var(--ink); }
+  #typeBox input::placeholder { color: var(--faint); }
+  #typeBox input:focus { outline: none; border-color: rgba(232,163,61,.55); }
+  #typeSend { appearance: none; width: 46px; height: 46px; border-radius: 14px; border: 0; background: var(--amber); color: var(--on-amber); display: grid; place-items: center; }
 
   /* notes sheet */
-  #sheet { position: fixed; inset: 0; z-index: 5; display: none; background: rgba(0,0,0,.55); }
-  #sheet.show { display: block; }
+  #sheet { position: fixed; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; }
+  #sheet::before { content: ""; position: absolute; inset: 0; background: rgba(4,9,20,.55); opacity: 0; transition: opacity .35s var(--ease);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #sheet.show { visibility: visible; pointer-events: auto; }
+  #sheet.show::before { opacity: 1; }
   .panel {
-    position: absolute; left: 0; right: 0; bottom: 0; max-height: 82%;
-    background: #1a1a1e; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; display: flex; flex-direction: column;
-    padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px);
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 84%; margin: 0 auto; max-width: 640px;
+    background: linear-gradient(180deg, #14234A, #0E1A35 140px); border: 1px solid var(--line); border-bottom: 0;
+    border-radius: 26px 26px 0 0; display: flex; flex-direction: column;
+    padding: 10px 20px calc(env(safe-area-inset-bottom) + 14px);
+    transform: translateY(102%); transition: transform .45s var(--ease);
+    box-shadow: 0 -20px 60px rgba(0,0,0,.35);
   }
-  .panel h2 { margin: 0; font-size: 20px; }
-  .panel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-  .panel header .row { gap: 8px; }
-  #list { overflow-y: auto; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  #list li { background: #232328; border: 1px solid var(--line); border-radius: 16px; padding: 12px 12px 12px 14px;
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: start; }
-  #list .t { font-size: 16px; line-height: 1.4; word-break: break-word; user-select: text; -webkit-user-select: text; }
-  #list .d { font-size: 12px; color: var(--soft); grid-column: 1; }
-  #list .x { grid-row: 1 / span 2; grid-column: 2; appearance: none; border: 0; background: #2e2e34; color: var(--soft);
-    width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
-  #list li.empty { display: block; border: 0; background: none; color: var(--soft); text-align: center; padding: 28px 8px; line-height: 1.5; }
-  #list li.head { display: block; border: 0; background: none; padding: 6px 2px 0; font-size: 13px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
-  #list li.hint { display: block; border: 0; background: none; padding: 0 2px 6px; font-size: 12px; color: var(--soft); }
-  #list li.rem { border-color: rgba(255,180,60,.35); }
-  #list li.rem .d { color: var(--amber); }
-  #rcount { font-size: 13px; color: var(--amber); }
-  #rcount:empty { display: none; }
-  .small { font-size: 14px; padding: 8px 12px; }
+  #sheet.show .panel { transform: none; }
+  .grab { width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); margin: 0 auto 14px; }
+  .panel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .panel h2 { margin: 0; font: 600 22px/1.2 "Space Grotesk", Inter, sans-serif; letter-spacing: -.02em; }
+  .panel header .row { gap: 8px; margin: 0; }
+  .panel .round { width: 40px; height: 40px; }
+  #list { overflow-y: auto; list-style: none; margin: 0 -4px; padding: 0 4px; -webkit-overflow-scrolling: touch; }
+  #list li { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  #list li:last-child { border-bottom: 0; }
+  #list .t { font-size: 16px; line-height: 1.45; word-break: break-word; user-select: text; -webkit-user-select: text; }
+  #list .d { font-size: 12.5px; color: var(--faint); grid-column: 1; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+  #list .d .ic { width: 13px; height: 13px; }
+  #list .x { grid-row: 1 / span 2; grid-column: 2; appearance: none; border: 0; background: transparent; color: var(--faint);
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; transition: background .2s, color .2s; }
+  #list .x:active { background: rgba(255,255,255,.06); color: var(--ink); }
+  #list .x .ic { width: 16px; height: 16px; }
+  #list li.rem .d { color: var(--amber-hi); }
+  #list li.head { display: block; border: 0; padding: 18px 0 2px; font-size: 11.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .12em; }
+  #list li.hint { display: block; border: 0; padding: 10px 0 2px; font-size: 12.5px; color: var(--faint); }
+  #list li.hint .pill { margin-top: 10px; }
+  #list li.empty { display: block; border: 0; color: var(--faint); text-align: center; padding: 34px 8px 24px; line-height: 1.6; font-size: 15px; }
+  #list li.empty::before { content: ""; display: block; width: 44px; height: 18px; margin: 0 auto 14px;
+    background: radial-gradient(circle at 25% 50%, var(--amber) 0 5px, transparent 6px), radial-gradient(circle at 75% 50%, var(--amber) 0 5px, transparent 6px); opacity: .6; }
+  .pill { appearance: none; border-radius: 999px; height: 36px; padding: 0 14px; font-size: 13.5px; font-weight: 500; color: var(--amber-hi);
+    background: rgba(232,163,61,.1); border: 1px solid rgba(232,163,61,.3); }
+  .prefs { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 0; margin-top: 6px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+  .switch { appearance: none; width: 46px; height: 28px; border-radius: 999px; border: 0; padding: 3px; background: rgba(255,255,255,.14); transition: background .25s var(--ease); }
+  .switch::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
+  .switch[aria-checked="true"] { background: var(--amber); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
 
-  /* first-run */
-  #hello { position: fixed; inset: 0; z-index: 6; display: grid; place-items: safe center; padding: 24px 16px; overflow-y: auto;
-    background: rgba(18,18,20,.94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  #hello .card { max-width: 380px; width: 100%; text-align: center; }
-  #hello h1 { font-size: 44px; margin: 0 0 6px; }
+  /* first run: the face stays visible above the card */
+  #hello { position: fixed; inset: 0; z-index: 6; display: grid; align-items: end; justify-items: center; overflow-y: auto;
+    padding: 0 20px calc(env(safe-area-inset-bottom) + 24px);
+    background: linear-gradient(180deg, rgba(10,20,40,0) 0%, rgba(10,20,40,0) 34%, rgba(10,20,40,.9) 52%, var(--bg) 66%); }
+  #hello .card { max-width: 400px; width: 100%; text-align: center; padding-top: 50vh; }
+  #hello h1 { font: 700 54px/1 "Space Grotesk", Inter, sans-serif; letter-spacing: -.04em; margin: 0 0 10px; }
   #hello h1 span { color: var(--amber); }
-  #hello p { color: var(--soft); margin: 0 0 18px; line-height: 1.5; }
-  #hello ul { text-align: left; padding: 0; margin: 0 0 24px; list-style: none; display: grid; gap: 10px; }
-  #hello li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; line-height: 1.4; font-size: 15px; color: var(--soft); }
-  #hello li b { display: block; color: var(--ink); }
-  #start { appearance: none; border: 0; width: 100%; padding: 16px; border-radius: 16px; font: inherit; font-weight: 700;
-    font-size: 18px; color: #1a1408; background: var(--amber); }
-  .home { display: inline-block; margin-top: 18px; color: var(--soft); font-size: 14px; }
+  #hello p { color: var(--soft); margin: 0 0 24px; line-height: 1.55; font-size: 16px; }
+  #hello ul { text-align: left; padding: 0; margin: 0 0 26px; list-style: none; display: grid; gap: 12px; }
+  #hello li { padding-left: 14px; border-left: 2px solid rgba(232,163,61,.45); line-height: 1.45; font-size: 14px; color: var(--faint); }
+  #hello li b { display: block; color: var(--ink); font-weight: 500; font-size: 15px; }
+  #start { appearance: none; border: 0; width: 100%; height: 54px; border-radius: 16px; font-weight: 600; font-size: 17px; letter-spacing: -.01em;
+    color: var(--on-amber); background: linear-gradient(180deg, var(--amber-hi), var(--amber)); box-shadow: 0 10px 30px rgba(232,163,61,.25); }
+  #start:active { transform: scale(.98); }
+  .home { display: inline-block; margin-top: 18px; color: var(--faint); font-size: 13.5px; text-decoration: none; }
   .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-kb" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 14H7"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.5M12 17h.01"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6z"/><path d="M14 4v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2.5 20.5 6 17 9.5"/><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6h13M7 21.5 3.5 18 7 14.5"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5h-13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
 <canvas id="c" aria-label="Pip's face. Tap to talk."></canvas>
 
 <div class="top">
-  <div class="pill lang" role="group" aria-label="Language">
+  <div class="lang glass" role="group" aria-label="Language">
     <button id="enBtn" aria-pressed="true">EN</button>
     <button id="hiBtn" aria-pressed="false">हिं</button>
   </div>
-  <button class="pill" id="notesBtn">Notes <span id="count">0</span><span id="rcount"></span></button>
+  <button class="glass" id="notesBtn" aria-label="Notes and reminders">
+    <svg class="ic"><use href="#i-notes"/></svg><span id="notesLbl">Notes</span> <span class="n" id="count">0</span><span id="rcount"></span>
+  </button>
 </div>
 
 <div class="bottom">
-  <div id="caption"></div>
   <div id="heard"></div>
-  <button class="pill small" id="chip">＋ Save that as a note</button>
+  <div id="caption" aria-live="polite"></div>
+  <button class="glass" id="chip">Save that as a note</button>
   <div id="typeBox">
     <input id="typeIn" type="text" placeholder="Type to Pip…" enterkeyhint="send" autocomplete="off">
-    <button class="pill" id="typeSend">Send</button>
+    <button id="typeSend" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
   </div>
   <div class="row">
-    <button class="pill round" id="kbBtn" aria-label="Type instead">⌨️</button>
-    <button id="mic" aria-label="Tap to talk">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
-    </button>
-    <button class="pill round" id="helpBtn" aria-label="What can Pip do?">?</button>
+    <button class="round glass" id="kbBtn" aria-label="Type instead"><svg class="ic"><use href="#i-kb"/></svg></button>
+    <button id="mic" aria-label="Tap to talk"><svg class="ic"><use href="#i-mic"/></svg></button>
+    <button class="round glass" id="helpBtn" aria-label="What can Pip do?"><svg class="ic"><use href="#i-help"/></svg></button>
   </div>
 </div>
 
 <div id="sheet">
   <div class="panel" role="dialog" aria-label="Your notes">
+    <div class="grab"></div>
     <header>
       <h2 id="notesTitle">Your notes</h2>
       <div class="row">
-        <button class="pill small" id="shareBtn">Share</button>
-        <button class="pill small" id="closeBtn">Close</button>
+        <button class="round glass" id="shareBtn" aria-label="Share notes"><svg class="ic"><use href="#i-share"/></svg></button>
+        <button class="round glass" id="closeBtn" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
       </div>
     </header>
     <ul id="list"></ul>
+    <div class="prefs"><span id="sfxLbl">Sounds</span><button class="switch" id="sfxBtn" role="switch" aria-checked="true" aria-labelledby="sfxLbl"></button></div>
   </div>
 </div>
 
 <div id="hello">
   <div class="card">
     <h1>Hi, I'm <span>Pip</span></h1>
-    <p>Your pocket buddy. Talk to me in English or Hindi.</p>
+    <p>A pocket buddy for your notes and reminders.<br>Talk to me in English or Hindi.</p>
     <ul>
-      <li><b>"Note: call the electrician tomorrow"</b>"नोट करो कल दूध लाना है"</li>
-      <li><b>"Remind me in 20 minutes to check the stove"</b>"कल सुबह 9 बजे याद दिलाना जिम जाना है"</li>
-      <li><b>"Read my notes"</b>"मेरे नोट्स सुनाओ"</li>
-      <li><b>"Delete last note" · "What time is it?"</b>"आखिरी नोट हटाओ" · "कितने बजे हैं?"</li>
+      <li><b>“Note: call the electrician tomorrow”</b>“नोट करो कल दूध लाना है”</li>
+      <li><b>“Remind me in 20 minutes to check the stove”</b>“कल सुबह 9 बजे याद दिलाना जिम जाना है”</li>
+      <li><b>“Read my notes” · “What time is it?”</b>“मेरे नोट्स सुनाओ” · “कितने बजे हैं?”</li>
     </ul>
     <button id="start">Wake Pip up</button>
-    <a class="home" href="../">← Back to Joe's site</a>
+    <a class="home" href="../">← Back to the site</a>
   </div>
 </div>
 
@@ -222,7 +286,7 @@
       kept: "Okay, I kept your notes.",
       found: (n, q) => `Found ${n} note${n === 1 ? '' : 's'} about "${q}".`,
       notFound: q => `I couldn't find any note about "${q}".`,
-      alerts: "🔔 Turn on reminder alerts",
+      alerts: "Turn on reminder alerts",
       alertsOn: "Alerts are on. I'll ping you even from the notification bar.",
       alertsOff: "Alerts are blocked. You can allow them in Chrome's site settings.",
       jokes: ["Why did the robot go on holiday? It needed to recharge.", "I told my phone a joke. It didn't laugh. No sense of humour, only a sense of touch.", "What do you call a sleeping robot? A nap-top.", "My battery and I have one thing in common. We both get low by evening."],
@@ -240,7 +304,7 @@
       micDenied: "I need the microphone to hear you. Allow it in your browser's site settings.",
       noSpeech: "I didn't hear anything. Try again?",
       listening: "Listening…",
-      chip: "＋ Save that as a note",
+      chip: "Save that as a note", sounds: "Sounds",
       title: "Your notes",
       emptyList: "No notes yet.<br>Tap the mic and say “Note: …”",
       typeHint: "Type to Pip…",
@@ -273,7 +337,7 @@
       kept: "ठीक है, नोट्स रहने दिए।",
       found: (n, q) => `"${q}" के बारे में ${n} नोट मिले।`,
       notFound: q => `"${q}" के बारे में कोई नोट नहीं मिला।`,
-      alerts: "🔔 रिमाइंडर अलर्ट चालू करें",
+      alerts: "रिमाइंडर अलर्ट चालू करें",
       alertsOn: "अलर्ट चालू हैं। अब नोटिफिकेशन से भी याद दिलाऊँगा।",
       alertsOff: "अलर्ट बंद हैं। Chrome की साइट सेटिंग में इन्हें चालू कर सकते हैं।",
       jokes: ["रोबोट छुट्टी पर क्यों गया? उसे रिचार्ज होना था।", "मेरी बैटरी और मुझमें एक बात एक जैसी है, शाम तक दोनों थक जाते हैं।", "टीचर: तुम्हारा होमवर्क कहाँ है? रोबोट: बैटरी ने खा लिया।"],
@@ -291,7 +355,7 @@
       micDenied: "सुनने के लिए माइक की अनुमति चाहिए। ब्राउज़र की साइट सेटिंग में अनुमति दें।",
       noSpeech: "कुछ सुनाई नहीं दिया। फिर से बोलिए?",
       listening: "सुन रहा हूँ…",
-      chip: "＋ इसे नोट कर लो",
+      chip: "इसे नोट कर लो", sounds: "आवाज़ें",
       title: "आपके नोट्स",
       emptyList: "अभी कोई नोट नहीं।<br>माइक दबाकर बोलिए “नोट करो …”",
       typeHint: "पिप को लिखिए…",
@@ -488,7 +552,7 @@
     const label = text || (kindWord === 'timer' ? t().timerWord : kindWord === 'alarm' ? t().alarmWord : t().remWord);
     reminders.push({ id: Date.now(), text: label, at, repeat: repeat || null });
     saveRems();
-    face.pop();
+    face.pop(); sfx.play('saved');
     say(t().remSet(remWhen({ at, repeat }), label), 'happy');
     offerAlerts();
   }
@@ -553,7 +617,7 @@
     if (!n) return say(t().emptyNote, 'thinking');
     notes.push({ id: Date.now(), text: n, at: Date.now(), lang });
     saveNotes();
-    face.pop();
+    face.pop(); sfx.play('saved');
     say(pick(t().saved(n)), 'happy');
   }
 
@@ -660,6 +724,8 @@
   }
   function say(text, mood = 'talk', after) {
     caption.textContent = text;
+    caption.classList.remove('in'); void caption.offsetWidth; caption.classList.add('in');
+    if (mood === 'oops') sfx.play('oops');
     face.set(mood === 'talk' ? 'talk' : mood);
     if (!('speechSynthesis' in window)) { setTimeout(() => { face.set('idle'); after && after(); }, 1800); return; }
     try {
@@ -690,7 +756,7 @@
     rec.maxAlternatives = 1;
     let finalText = '';
     rec.onstart = () => {
-      listening = true; mic.classList.add('live');
+      listening = true; mic.classList.add('live'); sfx.play('listen');
       face.set('listen'); caption.textContent = t().listening; heard.textContent = ''; chip.classList.remove('show');
     };
     rec.onresult = e => {
@@ -708,7 +774,7 @@
     rec.onend = () => {
       listening = false; mic.classList.remove('live');
       const said = (finalText || heard.textContent).trim();
-      if (said) { face.set('think'); setTimeout(() => handle(said), 350); }
+      if (said) { sfx.play('heard'); face.set('think'); setTimeout(() => handle(said), 350); }
       else if (face.state === 'listen') face.set('idle');
     };
     try { rec.start(); } catch (_) {}
@@ -724,17 +790,16 @@
     document.documentElement.lang = l;
     $('enBtn').setAttribute('aria-pressed', l === 'en');
     $('hiBtn').setAttribute('aria-pressed', l === 'hi');
-    $('notesBtn').firstChild.textContent = t().notes + ' ';
+    $('notesLbl').textContent = t().notes;
+    $('sfxLbl').textContent = t().sounds;
     $('notesTitle').textContent = t().title;
-    $('shareBtn').textContent = t().share;
-    $('closeBtn').textContent = t().close;
     typeIn.placeholder = t().typeHint;
     chip.textContent = t().chip;
     renderNotes();
   }
   $('enBtn').onclick = () => { setLang('en'); say(pick(T.en.hi), 'happy'); };
   $('hiBtn').onclick = () => { setLang('hi'); say(pick(T.hi.hi), 'happy'); };
-  mic.onclick = listen;
+  mic.onclick = () => { sfx.unlock(); listen(); };
   $('helpBtn').onclick = () => say(t().help, 'talk');
   let chipAction = null;
   function showChip(label, fn) { chip.textContent = label; chipAction = fn; chip.classList.add('show'); }
@@ -752,20 +817,22 @@
     { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
   function renderNotes() {
     $('count').textContent = notes.length;
-    $('rcount').textContent = reminders.length ? '⏰' + reminders.length : '';
+    $('rcount').innerHTML = reminders.length ? `<svg class="ic"><use href="#i-bell"/></svg>${reminders.length}` : '';
     list.innerHTML = '';
     const head = txt => { const li = document.createElement('li'); li.className = 'head'; li.textContent = txt; list.append(li); };
-    const row = (text, sub, onDel, cls) => {
+    const row = (text, sub, onDel, cls, icon) => {
       const li = document.createElement('li'); if (cls) li.className = cls;
       const tx = document.createElement('div'); tx.className = 't'; tx.textContent = text;
-      const d = document.createElement('div'); d.className = 'd'; d.textContent = sub;
-      const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete');
+      const d = document.createElement('div'); d.className = 'd';
+      if (icon) d.innerHTML = `<svg class="ic"><use href="#i-${icon}"/></svg>`;
+      d.append(document.createTextNode(sub));
+      const x = document.createElement('button'); x.className = 'x'; x.innerHTML = '<svg class="ic"><use href="#i-x"/></svg>'; x.setAttribute('aria-label', 'Delete');
       x.onclick = onDel;
       li.append(tx, x, d); list.append(li);
     };
     if (reminders.length) {
       head(t().remTitle);
-      reminders.forEach(r => row(r.text, (r.repeat ? '🔁 ' : '⏰ ') + remWhen(r), () => { reminders = reminders.filter(m => m.id !== r.id); saveRems(); }, 'rem'));
+      reminders.forEach(r => row(r.text, remWhen(r), () => { reminders = reminders.filter(m => m.id !== r.id); saveRems(); }, 'rem', r.repeat ? 'repeat' : 'clock'));
       const li = document.createElement('li'); li.className = 'hint'; li.textContent = t().remHint; list.append(li);
       if (needsAlerts()) {
         const b = document.createElement('li'); b.className = 'hint';
@@ -784,175 +851,281 @@
     const text = notes.map(n => `• ${n.text}  (${fmt(n.at)})`).join('\n') || '—';
     try {
       if (navigator.share) await navigator.share({ title: 'My notes from Pip', text });
-      else { await navigator.clipboard.writeText(text); $('shareBtn').textContent = '✓'; setTimeout(() => $('shareBtn').textContent = t().share, 1200); }
+      else { await navigator.clipboard.writeText(text); say(lang === 'hi' ? 'नोट्स कॉपी हो गए।' : 'Copied your notes.', 'happy'); }
     } catch (_) {}
   };
 
+  // ---------- sounds: tiny, soft, synthesised ----------
+  const sfx = {
+    on: store.get('pip.sfx', true), ac: null,
+    unlock() { try { this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(); this.ac.resume(); } catch (_) {} },
+    play(name) {
+      if (!this.on || !this.ac) return;
+      const N = { wake: [[523.25, 0], [783.99, .09]], listen: [[659.25, 0], [987.77, .07]], heard: [[880, 0], [659.25, .07]],
+        saved: [[783.99, 0], [1046.5, .08], [1318.5, .16]], oops: [[440, 0], [349.23, .1]] }[name];
+      if (!N) return;
+      try {
+        const t0 = this.ac.currentTime + .01;
+        for (const [f, dt] of N) {
+          const o = this.ac.createOscillator(), g = this.ac.createGain();
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(.07, t0 + dt + .015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + .32);
+          o.connect(g); g.connect(this.ac.destination); o.start(t0 + dt); o.stop(t0 + dt + .35);
+        }
+      } catch (_) {}
+    },
+  };
+  const sfxBtn = $('sfxBtn');
+  const syncSfx = () => sfxBtn.setAttribute('aria-checked', sfx.on);
+  sfxBtn.onclick = () => { sfx.on = !sfx.on; store.set('pip.sfx', sfx.on); syncSfx(); sfx.unlock(); sfx.play('wake'); };
+  syncSfx();
+
   // ---------- the face ----------
+  // Two glowing eyes with real eyelids. Every value moves on a spring, so expressions blend instead of switching.
   const cv = $('c'), ctx = cv.getContext('2d');
-  let W, H, dpr;
+  const eyeCv = document.createElement('canvas'), ex = eyeCv.getContext('2d');
+  const bgCv = document.createElement('canvas'), bx = bgCv.getContext('2d');
+  let W, H, dpr, S;
   function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; S = Math.min(W, H * .6);
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // background is painted once per size: deep navy with a soft vignette
+    bgCv.width = cv.width; bgCv.height = cv.height; bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = bx.createRadialGradient(W / 2, H * .36, 0, W / 2, H * .36, Math.hypot(W, H) * .65);
+    g.addColorStop(0, '#15264D'); g.addColorStop(.55, '#0C1830'); g.addColorStop(1, '#070E1E');
+    bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+    const ew = S * .2, eh = S * .28;
+    eyeCv.width = Math.ceil(ew * 2 * dpr); eyeCv.height = Math.ceil(eh * 2 * dpr);
   }
   addEventListener('resize', resize); resize();
 
-  // Robot face: no mouth, every expression lives in the eye shapes.
-  const AMBER = [255, 180, 60];
-  const MOODS = {
-    idle:     { w: 1.0, h: 1.0, glow: 1.0 },
-    listen:   { w: 1.08, h: 1.22, glow: 1.35 },
-    think:    { w: 1.0, h: .62, glow: .9 },
-    thinking: { w: 1.0, h: .62, glow: .9 },
-    talk:     { w: 1.0, h: 1.0, glow: 1.1 },
-    happy:    { w: 1.0, h: 1.0, glow: 1.25 },
-    oops:     { w: 1.0, h: 1.0, glow: 1.0 },
-    sleep:    { w: 1.1, h: .1, glow: .45 },
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // a damped spring: value chases target with a little overshoot
+  const spring = (x0, k = 170, c = 22) => ({ v: 0, x: x0, t: x0, k, c });
+  function step(s, dt) {
+    s.v += (s.k * (s.t - s.x) - s.c * s.v) * dt; s.x += s.v * dt;
+    return s.x;
+  }
+  // per eye: width, height, top lid (0 open → 1 shut), lid tilt, bottom lid (smile), y offset
+  const P = ['w', 'h', 'top', 'tilt', 'bot', 'dy'];
+  const eyes = [{}, {}].map(() => Object.fromEntries(P.map(p => [p, spring(p === 'w' || p === 'h' ? 1 : 0)])));
+  const gaze = { x: spring(0, 320, 26), y: spring(0, 320, 26) };
+  const glow = spring(1, 60, 14), hop = spring(0, 220, 14), spin = { a: 0, r: 0 };
+
+  // expressions: [left eye, right eye], each { w, h, top, tilt, bot, dy }
+  const E = (w, h, top, tilt, bot, dy = 0) => ({ w, h, top, tilt, bot, dy });
+  const EXPR = {
+    idle:      [E(1, 1, 0, 0, 0), E(1, 1, 0, 0, 0)],
+    listen:    [E(1.06, 1.14, 0, 0, 0), E(1.06, 1.14, 0, 0, 0)],
+    think:     [E(1, .95, .34, .18, 0, -2), E(1, 1.05, .08, -.06, 0, -4)],
+    talk:      [E(1, 1, .04, 0, 0), E(1, 1, .04, 0, 0)],
+    happy:     [E(1.05, 1, 0, 0, .58, -3), E(1.05, 1, 0, 0, .58, -3)],
+    oops:      [E(.96, .92, .3, -.32, .16, 2), E(.96, .92, .3, -.32, .16, 2)],
+    bored:     [E(1, .96, .36, -.04, 0, 2), E(1, .96, .36, -.04, 0, 2)],
+    surprised: [E(1.12, 1.24, 0, 0, 0, -4), E(1.12, 1.24, 0, 0, 0, -4)],
+    yawn:      [E(1.05, .9, .62, -.12, .3), E(1.05, .9, .62, -.12, .3)],
+    dizzy:     [E(.9, .9, .2, .3, .1), E(.9, .9, .2, -.3, .1)],
+    sleep:     [E(1.06, 1, .93, 0, .04, 6), E(1.06, 1, .93, 0, .04, 6)],
   };
-  const lerp = (a, b, k) => a + (b - a) * k;
+  EXPR.thinking = EXPR.think;
+  const GLOW = { listen: 1.3, happy: 1.25, surprised: 1.3, sleep: .45, bored: .8, oops: .9, think: .9, thinking: .9 };
+
   const face = {
-    state: 'idle', gx: 0, gy: 0, tgx: 0, tgy: 0, blink: 0, nextBlink: 0,
-    w: 1, h: 1, glow: 1, talkAmp: 0, isTalking: false, bounce: 0, sparks: [], lastActive: performance.now(), tilt: { x: 0, y: 0 },
-    set(s) { this.state = s; this.lastActive = performance.now(); if (s === 'happy') this.bounce = 1; },
+    state: 'idle', until: 0, after: 'idle', isTalking: false, sparks: [], lastActive: performance.now(),
+    tilt: { x: 0, y: 0 }, blinkT: -1, nextBlink: 0, nextSaccade: 0, double: false,
+    set(s) {
+      this.state = s; this.until = 0; this.after = 'idle'; this.lastActive = performance.now();
+      if (s === 'happy' || s === 'surprised') hop.v -= 9;
+    },
+    // a short-lived expression that returns to idle by itself
+    flash(s, ms) { this.set(s); this.until = performance.now() + ms; },
     talking(on) { this.isTalking = on; },
-    // little hop + a spray of amber sparks (used when a note is saved / on thanks)
     pop() {
-      this.bounce = 1;
-      for (let i = 0; i < 14; i++) {
-        const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 2 + Math.random() * 3;
-        this.sparks.push({ x: W / 2, y: H * .4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, s: 3 + Math.random() * 4 });
+      hop.v -= 11;
+      for (let i = 0; i < 18; i++) {
+        const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 40 + Math.random() * 90;
+        this.sparks.push({ x: W / 2 + (Math.random() - .5) * S * .3, y: H * .38, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, r: 1.2 + Math.random() * 2.2 });
       }
     },
   };
 
-  function rrect(x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
-
-  // gaze: wander, follow taps, follow tilt
-  let wanderAt = 0;
+  // gaze: follows taps and tilt, darts around on its own
   cv.addEventListener('pointerdown', e => {
-    face.tgx = (e.clientX / W - .5) * 2; face.tgy = (e.clientY / H - .4) * 2; wanderAt = performance.now() + 900;
-    if (face.state === 'sleep') { face.set('idle'); say(t().greet(new Date().getHours()) + ' ' + pick(t().hi), 'happy'); return; }
+    gaze.x.t = clamp((e.clientX / W - .5) * 2.2, -1, 1); gaze.y.t = clamp((e.clientY / H - .38) * 2, -1, 1);
+    face.nextSaccade = performance.now() + 1200;
+    sfx.unlock();
+    if (face.state === 'sleep' || face.state === 'bored') { face.flash('surprised', 700); sfx.play('wake'); say(t().greet(new Date().getHours()) + ' ' + pick(t().hi), 'happy'); return; }
     if (!listening && face.state !== 'talk') listen();
   });
   addEventListener('deviceorientation', e => {
     if (e.gamma == null) return;
-    face.tilt.x = Math.max(-1, Math.min(1, e.gamma / 35));
-    face.tilt.y = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+    face.tilt.x = clamp(e.gamma / 35, -1, 1); face.tilt.y = clamp((e.beta - 45) / 35, -1, 1);
   });
 
-  // shake Pip and it gets dizzy
-  let lastMag = 9.8, lastShake = 0, shakes = 0;
+  // motion: a firm shake makes Pip dizzy, a gentle pick-up makes it look up surprised
+  let lastMag = 9.8, lastShake = 0, shakes = 0, lastLift = 0;
   addEventListener('devicemotion', e => {
-    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null || document.hidden) return;
     const mag = Math.hypot(a.x, a.y, a.z), jerk = Math.abs(mag - lastMag); lastMag = mag;
     const now = performance.now();
     if (jerk > 14) { shakes = now - lastShake < 600 ? shakes + 1 : 1; lastShake = now; }
-    if (shakes >= 3 && face.state === 'idle' && !listening && !document.hidden) {
-      shakes = 0; lastShake = now + 8000;   // rest a while before the next one
-      face.sparks.length = 0; say(pick(t().dizzy), 'oops');
+    if (shakes >= 3 && !listening && ['idle', 'bored', 'sleep'].includes(face.state)) {
+      shakes = 0; lastShake = now + 8000;
+      face.flash('dizzy', 1800); spin.r = 1; say(pick(t().dizzy), 'dizzy');
+      return;
+    }
+    if (jerk > 2.2 && jerk < 9 && now - lastLift > 6000 && !listening && ['idle', 'bored', 'sleep'].includes(face.state)) {
+      lastLift = now; face.flash('surprised', 900);
     }
   });
 
+  function rrectOn(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  // draw one eye into the small canvas, cutting the lids out of a glowing rounded shape
+  function drawEye(w, h, top, tilt, bot, side) {
+    const cw = eyeCv.width / dpr, ch = eyeCv.height / dpr;
+    ex.setTransform(dpr, 0, 0, dpr, 0, 0); ex.clearRect(0, 0, cw, ch);
+    ex.save(); ex.translate(cw / 2, ch / 2);
+    const g = ex.createLinearGradient(0, -h / 2, 0, h / 2);
+    g.addColorStop(0, '#FFD89A'); g.addColorStop(.5, '#F4B652'); g.addColorStop(1, '#E39A32');
+    rrectOn(ex, -w / 2, -h / 2, w, h, Math.min(w, h) * .38); ex.fillStyle = g; ex.fill();
+    // soft highlight
+    const hl = ex.createRadialGradient(-w * .18, -h * .24, 0, -w * .18, -h * .24, w * .42);
+    hl.addColorStop(0, 'rgba(255,248,230,.55)'); hl.addColorStop(1, 'rgba(255,248,230,0)');
+    ex.fillStyle = hl; ex.fill();
+    ex.globalCompositeOperation = 'destination-out';
+    ex.fillStyle = '#000';                         // solid, so the lids erase completely
+    if (top > .002) {                              // top lid, tilted toward the nose when tilt > 0
+      const ly = -h / 2 + top * h * 1.04, t = tilt * h * .5 * side;
+      ex.beginPath(); ex.moveTo(-w, -h * 2); ex.lineTo(w, -h * 2); ex.lineTo(w, ly - t); ex.lineTo(-w, ly + t); ex.closePath(); ex.fill();
+    }
+    if (bot > .002) {                              // bottom lid bulges up: happy eyes
+      const by = h / 2 - bot * h * .55;
+      ex.beginPath(); ex.moveTo(-w, h * 2); ex.lineTo(-w, by + h * .25); ex.quadraticCurveTo(0, by - bot * h * .95, w, by + h * .25); ex.lineTo(w, h * 2); ex.closePath(); ex.fill();
+    }
+    ex.restore(); ex.globalCompositeOperation = 'source-over';
+  }
+
+  let last = performance.now(), wander = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const m = MOODS[face.state] || MOODS.idle;
-    ctx.fillStyle = '#121214'; ctx.fillRect(0, 0, W, H);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const hr = new Date().getHours(), night = hr >= 22 || hr < 6;
 
-    if (face.state === 'idle' && now - face.lastActive > 60000) face.set('sleep');
-
-    // where to look
-    if (now > wanderAt) {
-      wanderAt = now + 1600 + Math.random() * 2600;
-      if (face.state === 'think' || face.state === 'thinking') { face.tgx = .6; face.tgy = -.7; }
-      else if (face.state === 'listen' || face.state === 'sleep') { face.tgx = 0; face.tgy = 0; }
-      else { face.tgx = (Math.random() - .5) * 1.3; face.tgy = (Math.random() - .5) * .8; }
+    // moods over time: transient expressions expire, idle turns bored, bored turns sleepy
+    if (face.until && now > face.until) { face.until = 0; face.state = face.after === 'sleep' ? 'sleep' : 'idle'; face.after = 'idle'; }
+    const quiet = now - face.lastActive;
+    if (face.state === 'idle' && !face.isTalking && quiet > (night ? 20000 : 30000)) { face.state = 'bored'; }
+    if (face.state === 'bored' && quiet > (night ? 40000 : 70000)) {
+      face.state = 'yawn'; face.until = now + 1600; face.after = 'sleep';
     }
-    face.gx = lerp(face.gx, face.tgx + face.tilt.x * .5, .09);
-    face.gy = lerp(face.gy, face.tgy + face.tilt.y * .3, .09);
 
-    // blink
-    if (now > face.nextBlink) { face.blink = 1; face.nextBlink = now + 2400 + Math.random() * 3600; }
-    face.blink = Math.max(0, face.blink - 0.14);
-    const shut = face.blink > 0.5 ? (1 - face.blink) * 2 : face.blink * 2;
+    const st = face.state;
+    const pose = EXPR[st] || EXPR.idle;
+    eyes.forEach((e, i) => {
+      const tg = pose[i];
+      for (const p of P) e[p].t = tg[p];
+      // at night Pip's lids hang a little lower
+      if (night && (st === 'idle' || st === 'talk')) e.top.t = Math.max(e.top.t, .18);
+      if (st === 'talk' && face.isTalking) e.dy.t = -Math.abs(Math.sin(now / 120)) * 4 * (.6 + .4 * Math.sin(now / 330));
+    });
+    glow.t = (GLOW[st] || 1) * (night ? .8 : 1) * (1 + Math.sin(now / 1700) * .05);
 
-    face.w = lerp(face.w, m.w, .15); face.h = lerp(face.h, m.h, .15); face.glow = lerp(face.glow, m.glow, .1);
-    face.talkAmp = lerp(face.talkAmp, face.isTalking ? Math.abs(Math.sin(now / 110)) * (.5 + .5 * Math.sin(now / 260)) : 0, .3);
-    face.bounce = Math.max(0, face.bounce - 0.035);
+    // where to look: quick darts, little drifts, a long look when bored
+    if (now > face.nextSaccade && !REDUCED) {
+      const big = Math.random() < .35;
+      if (st === 'think' || st === 'thinking') { gaze.x.t = .55; gaze.y.t = -.65; }
+      else if (st === 'listen' || st === 'sleep' || st === 'yawn') { gaze.x.t = 0; gaze.y.t = 0; }
+      else if (st === 'bored') { gaze.x.t = Math.random() < .5 ? -.9 : .9; gaze.y.t = .35; }
+      else if (big) { gaze.x.t = (Math.random() - .5) * 1.5; gaze.y.t = (Math.random() - .5) * .9; }
+      else { gaze.x.t += (Math.random() - .5) * .18; gaze.y.t += (Math.random() - .5) * .12; }
+      face.nextSaccade = now + (st === 'bored' ? 2600 + Math.random() * 2600 : big ? 1400 + Math.random() * 2200 : 350 + Math.random() * 700);
+    }
+    const gx = step(gaze.x, dt) + face.tilt.x * .35, gy = step(gaze.y, dt) + face.tilt.y * .25;
 
-    const S = Math.min(W, H * .62);
-    const bob = Math.sin(now / 700) * 3 - Math.sin(face.bounce * Math.PI) * 22;
-    const cx = W / 2, cy = H * .40 + bob;
-    const gap = S * .2;
-    const ew = S * .2 * face.w, eh0 = S * .28 * face.h;
-    const ox = face.gx * S * .06, oy = face.gy * S * .05;
-    const [r, g, b] = AMBER;
-    const col = a => `rgba(${r},${g},${b},${a})`;
-
-    // soft room glow behind the eyes
-    const halo = ctx.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, S * .7);
-    halo.addColorStop(0, col(.07 * face.glow)); halo.addColorStop(1, col(0));
-    ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.shadowColor = col(.85); ctx.shadowBlur = 28 * face.glow;
-    ctx.fillStyle = col(Math.min(1, .55 + .45 * face.glow)); ctx.strokeStyle = ctx.fillStyle;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-
-    for (const sx of [-1, 1]) {
-      const x = cx + sx * gap + ox, y = cy + oy;
-      if (face.state === 'happy') {
-        // ^ ^  arcs
-        ctx.lineWidth = S * .055;
-        ctx.beginPath(); ctx.arc(x, y + ew * .35, ew * .55, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-      } else if (face.state === 'oops') {
-        // > <  chevrons
-        const k = ew * .45; ctx.lineWidth = S * .05;
-        ctx.beginPath(); ctx.moveTo(x + sx * k, y - k); ctx.lineTo(x - sx * k * .6, y); ctx.lineTo(x + sx * k, y + k); ctx.stroke();
-      } else {
-        let eh = eh0 * Math.max(.07, 1 - shut);
-        let ewx = ew;
-        if (face.state === 'talk') eh *= 1 - face.talkAmp * .22, ewx *= 1 + face.talkAmp * .06;
-        if (face.state === 'think' || face.state === 'thinking') eh *= sx < 0 ? .8 : 1.15; // one brow up: skeptical
-        if (face.state === 'sleep') eh = Math.max(4, eh);
-        rrect(x - ewx / 2, y - eh / 2, ewx, eh, Math.min(ewx, eh) * .32);
-        ctx.fill();
+    // blinks: quick close, slower open, sometimes twice
+    if (face.blinkT < 0 && now > face.nextBlink && !['sleep', 'happy', 'oops', 'yawn'].includes(st)) {
+      face.blinkT = 0; face.double = Math.random() < .18;
+      if (!face.double) face.nextBlink = now + 2200 + Math.random() * 3800;
+    }
+    let blink = 0;
+    if (face.blinkT >= 0) {
+      face.blinkT += dt;
+      const T = face.blinkT, close = .07, open = .16;
+      blink = T < close ? T / close : T < close + open ? 1 - (T - close) / open : 0;
+      if (T > close + open) {
+        face.blinkT = -1;
+        if (face.double) { face.double = false; face.nextBlink = now + 110; }
       }
     }
-    ctx.restore();
 
-    // thinking dots
-    if (face.state === 'think' || face.state === 'thinking') {
+    const g = step(glow, dt), dy = step(hop, dt); hop.t = 0;
+    const breathe = REDUCED ? 0 : Math.sin(now / 1600) * (st === 'sleep' ? 3 : 1.6);
+
+    // background + warm ambient light that follows the eyes
+    ctx.drawImage(bgCv, 0, 0, W, H);
+    const cx = W / 2 + gx * S * .07, cy = H * .38 + gy * S * .05 + dy + breathe;
+    const amb = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * .85);
+    amb.addColorStop(0, `rgba(232,163,61,${.09 * g})`); amb.addColorStop(1, 'rgba(232,163,61,0)');
+    ctx.fillStyle = amb; ctx.fillRect(0, 0, W, H);
+
+    // dizzy: eyes circle around
+    if (spin.r > 0) { spin.a += dt * 9; spin.r = st === 'dizzy' ? 1 : Math.max(0, spin.r - dt * 2); }
+    const ew0 = S * .2, eh0 = S * .28, gap = S * .2;
+    eyes.forEach((e, i) => {
+      const side = i === 0 ? -1 : 1;
+      const w = step(e.w, dt), h = step(e.h, dt), top = clamp(step(e.top, dt), 0, 1), tilt = step(e.tilt, dt), bot = clamp(step(e.bot, dt), 0, 1), ey = step(e.dy, dt);
+      const persp = 1 + gx * side * .06;               // the eye nearer to where Pip looks gets slightly bigger
+      const lid = top + (1 - top) * blink;
+      const sx = cx + side * gap + Math.cos(spin.a + i * Math.PI) * spin.r * S * .035;
+      const sy = cy + ey + Math.sin(spin.a + i * Math.PI) * spin.r * S * .035;
+      drawEye(ew0 * w * persp, eh0 * h * persp, lid, tilt, bot, side);
+      const cw = eyeCv.width / dpr, ch = eyeCv.height / dpr;
+      ctx.save();
+      ctx.globalAlpha = clamp(.55 + .45 * g, 0, 1);
+      ctx.shadowColor = `rgba(240,165,55,${.75 * clamp(g, 0, 1.3)})`; ctx.shadowBlur = 34 * g;
+      ctx.drawImage(eyeCv, sx - cw / 2, sy - ch / 2, cw, ch);
+      ctx.restore();
+    });
+
+    // little extras, all in the same warm light
+    const A = a => `rgba(255,203,122,${a})`;
+    if (st === 'think' || st === 'thinking') {
       for (let i = 0; i < 3; i++) {
-        const a = .25 + .75 * Math.max(0, Math.sin(now / 250 - i * .8));
-        ctx.fillStyle = col(a); ctx.beginPath(); ctx.arc(cx - 22 + i * 22, cy + S * .3, 5, 0, Math.PI * 2); ctx.fill();
+        const a = .2 + .7 * Math.max(0, Math.sin(now / 260 - i * .8));
+        ctx.fillStyle = A(a); ctx.beginPath(); ctx.arc(cx - 16 + i * 16, cy + S * .3, 3.2, 0, Math.PI * 2); ctx.fill();
       }
     }
-    // listening: a little sound meter under the eyes
-    if (face.state === 'listen') {
-      for (let i = 0; i < 5; i++) {
-        const hgt = 6 + 18 * Math.abs(Math.sin(now / 160 + i * 1.3));
-        ctx.fillStyle = col(.75); rrect(cx - 44 + i * 20, cy + S * .3 - hgt / 2, 8, hgt, 4); ctx.fill();
+    if (st === 'listen') {                         // a soft live wave under the eyes
+      ctx.save(); ctx.strokeStyle = A(.75); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
+      const L = S * .36;
+      for (let k = 0; k <= 48; k++) {
+        const u = k / 48, x = cx - L / 2 + u * L, env = Math.sin(u * Math.PI);
+        const y = cy + S * .31 + env * (Math.sin(u * 14 + now / 140) * 6 + Math.sin(u * 7 - now / 230) * 4);
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
+      ctx.stroke(); ctx.restore();
     }
-    // zzz
-    if (face.state === 'sleep') {
+    if (st === 'sleep') {
+      ctx.save(); ctx.textAlign = 'center';
       for (let i = 0; i < 3; i++) {
-        const k = ((now / 2400) + i / 3) % 1;
-        ctx.fillStyle = col(.6 * Math.sin(k * Math.PI));
-        ctx.font = `600 ${14 + k * 16}px ui-monospace, monospace`;
-        ctx.fillText('z', cx + gap * 1.4 + k * 36, cy - S * .12 - k * 60);
+        const k = ((now / 2600) + i / 3) % 1;
+        ctx.fillStyle = A(.55 * Math.sin(k * Math.PI));
+        ctx.font = `600 ${12 + k * 12}px "Space Grotesk", Inter, sans-serif`;
+        ctx.fillText('z', cx + gap * 1.45 + k * 26, cy - S * .14 - k * 50);
       }
+      ctx.restore();
     }
-    // sparks
     face.sparks = face.sparks.filter(p => p.life > 0);
     for (const p of face.sparks) {
-      p.x += p.vx; p.y += p.vy; p.vy += .06; p.life -= .02;
-      ctx.fillStyle = col(Math.max(0, p.life)); ctx.fillRect(p.x, p.y, p.s, p.s);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.vx *= .985; p.life -= dt * .9;
+      ctx.fillStyle = A(Math.max(0, p.life) * .9); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
   }
   requestAnimationFrame(frame);
@@ -963,6 +1136,7 @@
   $('start').onclick = async () => {
     $('hello').classList.add('hidden');
     store.set('pip.welcomed', true);
+    sfx.unlock(); sfx.play('wake'); face.flash('surprised', 600);
     try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (_) {}
     say(lang === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hi! I'm Pip. Tap me and talk!", 'happy');
   };
