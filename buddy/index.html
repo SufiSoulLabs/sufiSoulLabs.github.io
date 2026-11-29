@@ -251,7 +251,7 @@
 
 <div class="top">
   <div class="left">
-    <div class="lang glass" role="group" aria-label="Language">
+    <div class="lang glass" role="group" aria-label="Language Pip listens for">
       <button id="enBtn" aria-pressed="true">EN</button>
       <button id="hiBtn" aria-pressed="false">हिं</button>
     </div>
@@ -465,7 +465,10 @@
       hearRoom: "पिप को कमरा सुनने दें", next: "अगला",
     },
   };
-  const t = () => T[lang];
+  // Pip always answers in English. The EN / हिं switch only picks which language it listens for.
+  // (The Hindi replies are kept below in case that ever changes: set out = 'hi'.)
+  const out = 'en';
+  const t = () => T[out];
   const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
   const ORD_HI = ['पहला', 'दूसरा', 'तीसरा', 'चौथा', 'पाँचवाँ'];
   const ORD_EN = ['One', 'Two', 'Three', 'Four', 'Five'];
@@ -624,10 +627,10 @@
     const per = h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
     return `${per} ${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${withBaje ? ' बजे' : ''}`;
   }
-  const fmtTime = ms => lang === 'hi' ? clockHi(ms, true) : new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const fmtTime = ms => out === 'hi' ? clockHi(ms, true) : new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   function whenStr(at) {
-    const now = new Date(), d = new Date(at), diff = at - now.getTime(), hi = lang === 'hi';
+    const now = new Date(), d = new Date(at), diff = at - now.getTime(), hi = out === 'hi';
     if (diff < 90000) { const n = Math.max(1, Math.round(diff / 1000)); return hi ? `${n} सेकंड में` : `in ${n} second${n === 1 ? '' : 's'}`; }
     if (diff < 3600000) { const n = Math.round(diff / 60000); return hi ? `${n} मिनट में` : `in ${n} minute${n === 1 ? '' : 's'}`; }
     const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
@@ -643,7 +646,7 @@
   }
 
   // how a reminder's time is said: daily ones skip the date ("every day at 8:00 pm", "रोज़ रात 10 बजे")
-  const remWhen = r => r.repeat ? (lang === 'hi' ? `${t().daily} ${fmtTime(r.at)}` : `${t().daily} at ${fmtTime(r.at)}`) : whenStr(r.at);
+  const remWhen = r => r.repeat ? (out === 'hi' ? `${t().daily} ${fmtTime(r.at)}` : `${t().daily} at ${fmtTime(r.at)}`) : whenStr(r.at);
   let pendingRem = null, lastFired = null, pendingConfirm = null;
   const needsAlerts = () => { try { return 'Notification' in window && Notification.permission === 'default'; } catch (_) { return false; } };
   // Chrome only shows the permission prompt after a real tap, so ask from a button
@@ -701,7 +704,7 @@
     saveRems();
     lastFired = due[due.length - 1];
     const late = due.every(r => now - r.at > 120000);
-    const texts = due.map(r => r.text).join(lang === 'hi' ? ' और ' : ' and ');
+    const texts = due.map(r => r.text).join(out === 'hi' ? ' और ' : ' and ');
     beep();
     try { navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]); } catch (_) {}
     notify(texts);
@@ -742,7 +745,7 @@
     }
     const r = understand(said);
     const now = new Date();
-    const locale = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    const locale = out === 'hi' ? 'hi-IN' : 'en-IN';
     switch (r.kind) {
       case 'note': return addNote(r.text);
       case 'remind': return remindFrom(r.text);
@@ -785,7 +788,7 @@
       case 'read': {
         if (!notes.length) return say(t().none, 'thinking');
         const last = notes.slice(-5).reverse();
-        const ord = lang === 'hi' ? ORD_HI : ORD_EN;
+        const ord = out === 'hi' ? ORD_HI : ORD_EN;
         const body = last.map((n, i) => `${ord[i]}: ${n.text}.`).join(' ');
         return say(`${t().count(notes.length)} ${notes.length > 5 ? t().latest : ''} ${body}`, 'talk');
       }
@@ -795,7 +798,7 @@
         return say(t().deleted(gone.text), 'oops');
       }
       case 'time': {
-        const s = lang === 'hi' ? clockHi(now.getTime(), false) : now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+        const s = out === 'hi' ? clockHi(now.getTime(), false) : now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
         return say(t().time(s), 'talk');
       }
       case 'date': {
@@ -819,8 +822,10 @@
   let voices = [];
   const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (_) {} };
   if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-  function pickVoice() {
-    const want = lang === 'hi' ? ['hi-IN', 'hi'] : ['en-IN', 'en-GB', 'en-US', 'en'];
+  // English voice, unless the text has Hindi script in it (your own words in a note), so those get read out properly
+  const DEVA = /[\u0900-\u097F]/;
+  function pickVoice(text) {
+    const want = DEVA.test(text) ? ['hi-IN', 'hi', 'en-IN'] : ['en-IN', 'en-GB', 'en-US', 'en'];
     for (const w of want) {
       const v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()));
       if (v) return v;
@@ -837,8 +842,8 @@
     try {
       speechSynthesis.cancel(); ears.mute(4000);
       const u = new SpeechSynthesisUtterance(text.replace(/[“”"💖👋]/g, ''));
-      const v = pickVoice(); if (v) u.voice = v;
-      u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      const v = pickVoice(text); if (v) u.voice = v;
+      u.lang = DEVA.test(text) ? 'hi-IN' : 'en-IN';
       u.pitch = 1.45; u.rate = 1.04;
       u.onstart = () => { face.talking(true); ears.mute(); };
       u.onend = u.onerror = () => {
@@ -896,7 +901,7 @@
 
   function setLang(l) {
     lang = l; store.set('pip.lang', l);
-    document.documentElement.lang = l;
+    document.documentElement.lang = 'en';
     $('enBtn').setAttribute('aria-pressed', l === 'en');
     $('hiBtn').setAttribute('aria-pressed', l === 'hi');
     $('notesLbl').textContent = t().notes;
@@ -909,8 +914,8 @@
     chip.textContent = t().chip;
     renderNotes();
   }
-  $('enBtn').onclick = () => { setLang('en'); say(pick(T.en.hi), 'happy'); };
-  $('hiBtn').onclick = () => { setLang('hi'); say(pick(T.hi.hi), 'happy'); };
+  $('enBtn').onclick = () => { setLang('en'); say("Okay, I'm listening for English.", 'happy'); };
+  $('hiBtn').onclick = () => { setLang('hi'); say("Okay, speak to me in Hindi. I'll answer in English.", 'happy'); };
   mic.onclick = () => { sfx.unlock(); listen(); };
   $('helpBtn').onclick = () => say(t().help, 'talk');
   let chipAction = null;
@@ -925,7 +930,7 @@
 
   // notes sheet
   const sheet = $('sheet'), list = $('list');
-  const fmt = ms => new Date(ms).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN',
+  const fmt = ms => new Date(ms).toLocaleString(out === 'hi' ? 'hi-IN' : 'en-IN',
     { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
   function renderNotes() {
     $('count').textContent = notes.length;
@@ -963,7 +968,7 @@
     const text = notes.map(n => `• ${n.text}  (${fmt(n.at)})`).join('\n') || '—';
     try {
       if (navigator.share) await navigator.share({ title: 'My notes from Pip', text });
-      else { await navigator.clipboard.writeText(text); say(lang === 'hi' ? 'नोट्स कॉपी हो गए।' : 'Copied your notes.', 'happy'); }
+      else { await navigator.clipboard.writeText(text); say(out === 'hi' ? 'नोट्स कॉपी हो गए।' : 'Copied your notes.', 'happy'); }
     } catch (_) {}
   };
 
@@ -1343,9 +1348,9 @@
     tick() {
       if (!deskOn) return;
       const d = new Date(), h = d.getHours(), m = d.getMinutes();
-      const per = lang === 'hi' ? (h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात') : (h < 12 ? 'AM' : 'PM');
+      const per = out === 'hi' ? (h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात') : (h < 12 ? 'AM' : 'PM');
       $('dClock').innerHTML = `${h % 12 || 12}:${String(m).padStart(2, '0')}<small>${per}</small>`;
-      $('dDate').textContent = d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('dDate').textContent = d.toLocaleDateString(out === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
       const r = reminders[0], el = $('dRem'); el.innerHTML = '';
       if (r) {
         el.innerHTML = '<svg class="ic"><use href="#i-bell"/></svg>';
@@ -1663,7 +1668,7 @@
     sfx.unlock(); sfx.play('wake'); face.flash('surprised', 600);
     cam.start(); ears.start();
     try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (_) {}
-    say(lang === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hi! I'm Pip. Tap me and talk!", 'happy');
+    say(out === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hi! I'm Pip. Tap me and talk!", 'happy');
   };
   if (store.get('pip.welcomed', false)) $('hello').classList.add('hidden');
   // things that use the camera or mic stop when Pip is in the background, and come back when it's open
