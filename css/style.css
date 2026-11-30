@@ -377,8 +377,8 @@ z-index:2;
   #navbar.open #navlinks{ display:flex; }
   #navlinks a{ font-size:1.1em; padding:8px; }
   section{ scroll-margin-top:56px; }
-  #projects{ grid-template-columns:1fr; grid-template-rows:auto; height:auto; }
-  #Gridh1{ grid-column:1; }
+  #projects{ grid-template-columns:1fr 1fr; grid-template-rows:auto; height:auto; }
+  #Gridh1{ grid-column:1 / -1; }
   #projects{ grid-auto-rows:auto; }
   .projectlist{ min-height:28vh; }
   #skillset{ min-height:0; }
@@ -466,4 +466,11 @@ footer{ background:var(--navy); color:rgba(255,255,255,.6); text-align:center; f
   .pip.wide{ background:radial-gradient(circle at 44% 40%, #ffb43c 0 3.5%, transparent 4%), radial-gradient(circle at 56% 40%, #ffb43c 0 3.5%, transparent 4%), #121214; }
   .Hachi.wide{ background:radial-gradient(circle at 50% 36%, #ffd9a0 0 4.5%, transparent 4.75%), linear-gradient(135deg, #6b4bd6, #1c1240); }
   .Mula.wide{ background:radial-gradient(circle at 50% 28%, #e0a24a 0 4%, transparent 4.25%), linear-gradient(#2f5d2a, #173016); }
+}
+/* phones: half-width cards stay two per row, so tighten their text */
+@media(max-width:600px){
+  #projects{ gap:10px; }
+  .projectlist:not(.wide){ min-height:24vh; }
+  .projectlist:not(.wide) span{ padding:10px; font-size:.82em; }
+  .projectlist:not(.wide) span b{ font-size:1.2em; }
 }
