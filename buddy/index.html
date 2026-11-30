@@ -314,7 +314,7 @@
           <input type="range" id="depth" min="0" max="100" step="1" aria-label="Voice depth"></div>
         <div class="pref slide"><div><b>Pace</b><small>Slower sounds more in charge.</small></div>
           <input type="range" id="pace" min="0" max="100" step="1" aria-label="Speaking pace"></div>
-        <div class="pref"><div><b>AI voice</b><small id="kvSub"></small></div><button class="switch" id="kvBtn" role="switch" aria-checked="false" aria-label="AI voice"></button></div>
+        <div class="pref"><div><b>AI voice</b><small id="kvSub"></small><button class="pill hidden" id="kvNow" style="margin-top:8px">Download now</button></div><button class="switch" id="kvBtn" role="switch" aria-checked="false" aria-label="AI voice"></button></div>
         <div class="pref" id="kvRow"><div><b>Speaker</b></div><select id="kvSel" aria-label="AI voice speaker">
           <option value="bryce">Bryce · American</option><option value="alan">Alan · British, deepest</option>
           <option value="joe">Joe · American, deep</option><option value="norman">Norman · American, narrator</option>
@@ -880,7 +880,7 @@
       const u = new SpeechSynthesisUtterance(text.replace(/[“”"💖👋]/g, ''));
       const v = pickVoice(text); if (v) u.voice = v;
       u.lang = DEVA.test(text) ? 'hi-IN' : 'en-IN';
-      u.pitch = pitch; u.rate = rate;
+      u.pitch = .72 + .28 * Math.min(1, Math.max(0, (pitch - .1) / .9)); u.rate = rate;   // lower than this, the phone's voice turns robotic
       u.onstart = () => { face.talking(true); ears.mute(); };
       u.onend = u.onerror = () => {
         face.talking(false); ears.mute(700);
@@ -1053,7 +1053,7 @@
 
   // ---------- AI voice (Kokoro, on the phone) ----------
   var kv = {
-    on: store.get('pip.kv', false), voice: store.get('pip.kvVoice3', 'bryce'), state: 'off', pct: 0,
+    on: store.get('pip.kv2', true), voice: store.get('pip.kvVoice3', 'bryce'), state: 'off', pct: 0,
     w: null, id: 0, job: null, srcs: [], chainOut: null, announce: false,
     worker() {
       if (!this.w) {
@@ -1063,8 +1063,11 @@
       }
       return this.w;
     },
-    load() {
+    // on mobile data, wait for Wi-Fi (or a tap on "Download now") before pulling 80 MB
+    cellular() { const c = navigator.connection; return !!c && (c.saveData || c.type === 'cellular'); },
+    load(force) {
       if (!this.on || this.state === 'ready' || this.state === 'loading') return;
+      if (!force && !store.get('pip.kvGot', false) && this.cellular()) { this.state = 'wait'; return this.ui(); }
       this.state = 'loading'; this.pct = 0; this.ui();
       try { this.worker().postMessage({ type: 'load', voice: this.voice }); } catch (_) { this.fail(); }
     },
@@ -1072,7 +1075,7 @@
     msg(d) {
       if (d.type === 'progress') { this.pct = d.pct; this.ui(); }
       else if (d.type === 'ready') {
-        this.state = 'ready'; this.ui();
+        this.state = 'ready'; store.set('pip.kvGot', true); this.ui();
         if (this.announce) { this.announce = false; say(["There. That's my real voice. Much better.", "Ah. That's more like it."], 'happy'); }
       }
       else if (d.type === 'error') this.fail();
@@ -1081,11 +1084,12 @@
     // ready, and the audio system has been unlocked by a tap (otherwise the phone's voice is used)
     usable() { return this.on && this.state === 'ready' && sfx.ac && sfx.ac.state === 'running'; },
     // the Depth slider lowers the AI voice too: play it slower, and have it speak faster to keep the pace
-    factor() { return .8 + .2 * clamp((pitch - .1) / .9, 0, 1); },
+    factor() { return .88 + .12 * clamp((pitch - .1) / .9, 0, 1); },
     out() {
       if (!this.chainOut) {               // a touch more chest
-        const ac = sfx.ac, f = ac.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 200; f.gain.value = 4;
-        const g = ac.createGain(); g.gain.value = .95; f.connect(g); g.connect(ac.destination); this.chainOut = f;
+        const ac = sfx.ac, f = ac.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 180; f.gain.value = 2;
+        const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15;   // never clip
+        f.connect(lim); lim.connect(ac.destination); this.chainOut = f;
       }
       return this.chainOut;
     },
@@ -1099,7 +1103,7 @@
       const clean = parts.map(p => p.trim()).filter(Boolean);
       this.job = { id, n: clean.length, next: 0, buf: {}, hooks, started: false, t: 0, f, last: null };
       if (!clean.length) { const j = this.job; this.job = null; return hooks.end(); }
-      clean.forEach((p, seq) => this.worker().postMessage({ type: 'say', id, seq, text: p, voice: this.voice, speed: clamp(rate / f, .6, 1.6) }));
+      clean.forEach((p, seq) => this.worker().postMessage({ type: 'say', id, seq, text: p, voice: this.voice, speed: clamp(rate / f, .6, 1.6), outRate: sfx.ac.sampleRate * f, ctxRate: sfx.ac.sampleRate }));
     },
     play(d) {
       const j = this.job; if (!j || d.id !== j.id) return;
@@ -1109,9 +1113,9 @@
         const x = j.buf[j.next]; delete j.buf[j.next]; j.next++;
         if (x.error || !x.pcm || !x.pcm.length) continue;
         const b = ac.createBuffer(1, x.pcm.length, x.rate); b.copyToChannel(x.pcm, 0);
-        const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = j.f; s.connect(this.out());
+        const s = ac.createBufferSource(); s.buffer = b; s.connect(this.out());   // already slowed and deepened, cleanly, in the worker
         const at = Math.max(ac.currentTime + .03, j.t); s.start(at);
-        j.t = at + b.duration / j.f + .1; j.last = s; this.srcs.push(s);
+        j.t = at + b.duration + .1; j.last = s; this.srcs.push(s);
         if (!j.started) { j.started = true; j.hooks.start(); }
       }
       if (j.next === j.n) {                  // everything is queued: finish when the last bit has played
@@ -1131,13 +1135,15 @@
       $('kvSub').textContent = !this.on ? 'A natural, deeper voice that runs on your phone. Downloads once (about 80 MB, best on Wi-Fi), then works offline. Free, and nothing is sent anywhere.'
         : this.state === 'loading' ? `Downloading the voice… ${this.pct}%. Keep Pip open. Until it's done, I'll use the phone's voice.`
         : this.state === 'error' ? "The voice didn't load. Check your internet and switch it off and on again."
+        : this.state === 'wait' ? "You're on mobile data, so I'll download the voice (about 80 MB) when you're on Wi-Fi. Until then you get the phone's voice."
         : this.state === 'ready' ? 'On.' : '';
+      $('kvNow').classList.toggle('hidden', !(this.on && this.state === 'wait'));
     },
   };
   $('kvBtn').onclick = () => {
     sfx.unlock();
-    kv.on = !kv.on; store.set('pip.kv', kv.on);
-    if (kv.on) { kv.announce = true; if (kv.state === 'error') kv.state = 'off'; kv.load(); say("Downloading my better voice. Give me a minute.", 'happy'); }
+    kv.on = !kv.on; store.set('pip.kv2', kv.on);
+    if (kv.on) { kv.announce = true; if (kv.state === 'error' || kv.state === 'wait') kv.state = 'off'; kv.load(true); say("Downloading my better voice. Give me a minute.", 'happy'); }
     else { kv.cancel(); say("Back to the old voice. If you insist.", 'idle'); }
     kv.ui();
   };
@@ -1145,6 +1151,8 @@
     kv.voice = e.target.value; store.set('pip.kvVoice3', kv.voice); kv.cancel();
     kv.state = 'off'; kv.announce = true; kv.load();          // a different speaker is a separate download
   };
+  $('kvNow').onclick = () => { sfx.unlock(); kv.announce = true; kv.state = 'off'; kv.load(true); };
+  try { navigator.connection && navigator.connection.addEventListener('change', () => { if (kv.state === 'wait') { kv.state = 'off'; kv.load(); } }); } catch (_) {}
   kv.ui();
 
   // ---------- the face ----------

@@ -81,7 +81,34 @@ async function speak(d) {
   };
   if (v.cfg.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
   const out = await v.session.run(feeds);
-  return { pcm: new Float32Array(out.output.data), rate: v.cfg.audio.sample_rate };
+  const sr = v.cfg.audio.sample_rate, pcm = new Float32Array(out.output.data);
+  if (!d.outRate) return { pcm, rate: sr };
+  // Resample with a Lanczos filter, stretched by the depth factor. Played back at the device's rate this sounds
+  // slower and deeper, without the grit that simple speed-up/slow-down adds.
+  return { pcm: normalize(lanczos(pcm, sr, d.outRate)), rate: d.ctxRate };
+}
+function lanczos(x, from, to, a = 3) {
+  const ratio = from / to, n = Math.floor(x.length / ratio), y = new Float32Array(n);
+  const sc = Math.min(1, 1 / ratio);                      // widen the filter when shrinking, to avoid aliasing
+  const reach = Math.ceil(a / sc), PI = Math.PI;
+  for (let i = 0; i < n; i++) {
+    const t = i * ratio, c = Math.floor(t);
+    let sum = 0, ws = 0;
+    for (let k = c - reach + 1; k <= c + reach; k++) {
+      if (k < 0 || k >= x.length) continue;
+      const dd = (t - k) * sc;
+      if (Math.abs(dd) >= a) continue;
+      const w = dd === 0 ? 1 : (a * Math.sin(PI * dd) * Math.sin(PI * dd / a)) / (PI * PI * dd * dd);
+      sum += x[k] * w; ws += w;
+    }
+    y[i] = ws ? sum / ws : 0;
+  }
+  return y;
+}
+function normalize(y) {
+  let m = 0; for (let i = 0; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
+  if (m > 0) { const g = Math.min(4, .89 / m); for (let i = 0; i < y.length; i++) y[i] *= g; }
+  return y;
 }
 
 onmessage = ({ data: d }) => {
