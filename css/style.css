@@ -346,12 +346,13 @@ z-index:2;
 .patents{ background:repeating-linear-gradient(0deg, transparent 0 27px, rgba(26,107,74,.16) 27px 28px), #f4efe2; }
 .patents span{ color:#13372a; }
 /* Carryover: deep green with a gold check */
-.carryover{ background:radial-gradient(circle at 50% 38%, #f3c969 0 7%, transparent 7.5%), linear-gradient(135deg, #1f7a62, #143d33); grid-column:1 / -1; }
+.carryover{ background:radial-gradient(circle at 50% 38%, #f3c969 0 7%, transparent 7.5%), linear-gradient(135deg, #1f7a62, #143d33); }
 /* Tokri: a woven-basket pattern in warm pink */
 .tokri{ background:repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 10px, transparent 10px 20px), repeating-linear-gradient(-45deg, rgba(0,0,0,.08) 0 10px, transparent 10px 20px), #e8577e; grid-column:1 / -1; }
 
 /* ---------- repo tiles (More from the lab) ---------- */
-#Labh3{ grid-column:1 / -1; margin:0; padding:28px 0 18px; text-align:center; color:#020C24; font-family:Coiny, sans-serif; font-weight:normal; font-size:2em; }
+#projects .group{ grid-column:1 / -1; margin:0; padding:28px 0 18px; text-align:center; color:#020C24; font-family:Coiny, sans-serif; font-weight:normal; font-size:2em; }
+.projectlist.wide{ grid-column:1 / -1; }
 .projectlist.repo span{ background:none; padding:16px; font-weight:600; }
 .projectlist .badge{ display:table; margin:10px auto 0; padding:2px 10px; border:1px solid currentColor; border-radius:999px; font-style:normal; font-size:.8em; opacity:.85; }
 .projectlist.private{ cursor:default; border-style:dashed; }
@@ -360,9 +361,9 @@ z-index:2;
 .Hachi{ background:radial-gradient(circle at 50% 36%, #ffd9a0 0 9%, transparent 9.5%), linear-gradient(135deg, #6b4bd6, #1c1240); }
 .monograph{ background:radial-gradient(ellipse 34% 9% at 50% 28%, transparent 0 80%, rgba(232,164,66,.55) 82% 86%, transparent 88%), radial-gradient(circle at 50% 28%, #f4c06a 0 2.5%, transparent 3%), radial-gradient(circle at 50% 14%, rgba(232,164,66,.25), transparent 55%), linear-gradient(#141414, #050505); }
 .sriyantra{ background:conic-gradient(from 0deg at 50% 28%, transparent 0 0), radial-gradient(circle at 50% 28%, #f2c45a 0 1.5%, transparent 2%), radial-gradient(circle at 50% 28%, transparent 0 10%, rgba(242,196,90,.55) 10.5% 11%, transparent 11.5% 16%, rgba(242,196,90,.3) 16.5% 17%, transparent 17.5%), radial-gradient(circle at 50% 30%, rgba(180,40,60,.35), transparent 60%), linear-gradient(#1c0d14, #08040a); }
-.sloww{ grid-column:1 / -1; background:radial-gradient(circle 90px at 50% 32%, rgba(255,255,255,.18) 0 40%, transparent 42% 62%, rgba(255,255,255,.09) 64% 84%, transparent 86%), linear-gradient(160deg, #46657f, #2c4458); }
+.sloww{ background:radial-gradient(circle 90px at 50% 32%, rgba(255,255,255,.18) 0 40%, transparent 42% 62%, rgba(255,255,255,.09) 64% 84%, transparent 86%), linear-gradient(160deg, #46657f, #2c4458); }
 
-.blooom{ grid-column:1 / -1; background:radial-gradient(circle at 50% 30%, #fde68a 0 3%, transparent 3.5%), radial-gradient(circle at 50% 30%, transparent 0 7%, rgba(249,168,212,.85) 7.5% 8.6%, transparent 9.1%), radial-gradient(circle at 50% 28%, rgba(52,211,153,.35), transparent 60%), linear-gradient(160deg, #047857, #022c22); }
+.blooom{ background:radial-gradient(circle at 50% 30%, #fde68a 0 3%, transparent 3.5%), radial-gradient(circle at 50% 30%, transparent 0 7%, rgba(249,168,212,.85) 7.5% 8.6%, transparent 9.1%), radial-gradient(circle at 50% 28%, rgba(52,211,153,.35), transparent 60%), linear-gradient(160deg, #047857, #022c22); }
 
 @media(max-width:900px){
   #projects{ grid-template-columns:repeat(2, 1fr); }
@@ -437,9 +438,9 @@ a:hover{ color:var(--accent); }
 .projectlist:hover{ border-color:var(--accent); transform:translateY(-3px); }
 .projectlist span b{ font-family:"Space Grotesk", sans-serif; font-weight:700; font-size:1.45em; letter-spacing:-.01em; margin-bottom:4px; }
 .projectlist.app span, .projectlist.repo span{ font-weight:500; font-size:.95em; line-height:1.45; }
-#Labh3{ background:none; color:rgba(255,255,255,.6); font-family:Inter, sans-serif; font-weight:600; font-size:.85em; letter-spacing:.14em; text-transform:uppercase; padding:36px 0 4px; }
-.ripple{ grid-column:1 / -1; background:radial-gradient(circle at 50% 36%, transparent 0 6%, rgba(126,200,227,.5) 6.5% 7%, transparent 7.5% 13%, rgba(126,200,227,.3) 13.5% 14%, transparent 14.5% 21%, rgba(126,200,227,.15) 21.5% 22%, transparent 22.5%), linear-gradient(160deg, #123a4f, #0a1f2c); }
-.humsufferer{ grid-column:1 / -1; background:radial-gradient(circle at 50% 30%, #f4efe6 0 4%, transparent 4.5%), radial-gradient(circle at 50% 30%, transparent 0 9%, rgba(94,234,212,.45) 9.5% 10%, transparent 10.5%), radial-gradient(circle at 50% 25%, rgba(13,148,136,.45), transparent 60%), linear-gradient(160deg, #0f3d3a, #06201e); }
+#projects .group{ background:none; color:rgba(255,255,255,.6); font-family:Inter, sans-serif; font-weight:600; font-size:.85em; letter-spacing:.14em; text-transform:uppercase; padding:36px 0 4px; }
+.ripple{ background:radial-gradient(circle at 50% 36%, transparent 0 6%, rgba(126,200,227,.5) 6.5% 7%, transparent 7.5% 13%, rgba(126,200,227,.3) 13.5% 14%, transparent 14.5% 21%, rgba(126,200,227,.15) 21.5% 22%, transparent 22.5%), linear-gradient(160deg, #123a4f, #0a1f2c); }
+.humsufferer{ background:radial-gradient(circle at 50% 30%, #f4efe6 0 4%, transparent 4.5%), radial-gradient(circle at 50% 30%, transparent 0 9%, rgba(94,234,212,.45) 9.5% 10%, transparent 10.5%), radial-gradient(circle at 50% 25%, rgba(13,148,136,.45), transparent 60%), linear-gradient(160deg, #0f3d3a, #06201e); }
 
 /* contact */
 #Contact_me{ background:var(--paper); height:auto; padding-bottom:64px; text-align:center; }
