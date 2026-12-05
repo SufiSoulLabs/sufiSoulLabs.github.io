@@ -357,6 +357,7 @@ z-index:2;
 .projectlist.private:hover{ border-color:white; }
 .Mula{ background:radial-gradient(circle at 50% 28%, #e0a24a 0 8%, transparent 8.5%), linear-gradient(#2f5d2a, #173016); }
 .Hachi{ background:radial-gradient(circle at 50% 36%, #ffd9a0 0 9%, transparent 9.5%), linear-gradient(135deg, #6b4bd6, #1c1240); }
+.asciishow{ background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 50% 35%, rgba(255,214,150,.22), transparent 55%), #07090d; }
 .monograph{ background:radial-gradient(ellipse 34% 9% at 50% 28%, transparent 0 80%, rgba(232,164,66,.55) 82% 86%, transparent 88%), radial-gradient(circle at 50% 28%, #f4c06a 0 2.5%, transparent 3%), radial-gradient(circle at 50% 14%, rgba(232,164,66,.25), transparent 55%), linear-gradient(#141414, #050505); }
 .sriyantra{ background:conic-gradient(from 0deg at 50% 28%, transparent 0 0), radial-gradient(circle at 50% 28%, #f2c45a 0 1.5%, transparent 2%), radial-gradient(circle at 50% 28%, transparent 0 10%, rgba(242,196,90,.55) 10.5% 11%, transparent 11.5% 16%, rgba(242,196,90,.3) 16.5% 17%, transparent 17.5%), radial-gradient(circle at 50% 30%, rgba(180,40,60,.35), transparent 60%), linear-gradient(#1c0d14, #08040a); }
 .sloww{ background:radial-gradient(circle 90px at 50% 32%, rgba(255,255,255,.18) 0 40%, transparent 42% 62%, rgba(255,255,255,.09) 64% 84%, transparent 86%), linear-gradient(160deg, #46657f, #2c4458); }

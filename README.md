@@ -31,3 +31,4 @@ The home page also links these projects. Each lives in its own repo and publishe
 | [Sri Yantra](https://sufisoullabs.github.io/Sri-Yantra-Deep-Dive/) | The sacred geometry in 3D, with its sound field. |
 | [Sloww](https://sufisoullabs.github.io/Sloww/) | A calm thinking studio: brain dumps, a priority mind map and pattern spotting. |
 | [Blooom](https://sufisoullabs.github.io/Blooom/) | A calm goal app: steady streaks, one-tap feeling check-ins and a 28-day rhythm reflection. |
+| [The ASCII Show](https://sufisoullabs.github.io/The-ASCII-show/) | Five short films drawn in ASCII characters, with sound, flipped like TV channels. |
