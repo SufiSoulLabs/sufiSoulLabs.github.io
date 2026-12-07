@@ -33,3 +33,4 @@ The home page also links these projects. Each lives in its own repo and publishe
 | [Blooom](https://sufisoullabs.github.io/Blooom/) | A calm goal app: steady streaks, one-tap feeling check-ins and a 28-day rhythm reflection. |
 | [Honest HRV](https://sufisoullabs.github.io/honest-hrv/) | Heart rate variability from an Android phone's camera and flash; shows no score when the signal is too noisy. |
 | [The ASCII Show](https://sufisoullabs.github.io/The-ASCII-show/) | Five short films drawn in ASCII characters, with sound, flipped like TV channels. |
+| [The Oracle of Glass](https://sufisoullabs.github.io/oracle-of-glass/) | A WebGL marble-and-glass bust with a neural network that evolves inside it. |
