@@ -416,6 +416,13 @@
       wx: { clear: "Clear", partly: "Partly cloudy", cloud: "Cloudy", fog: "Hazy", drizzle: "Drizzle", rain: "Rain", snow: "Snow", storm: "Thunderstorm" },
       hl: (hi, lo) => `High ${hi}° · Low ${lo}°`, rainPct: n => `${n}% rain`,
       hearRoom: "Let Pip hear the room", next: "Next",
+      pet: ["...Fine. That's nice.", "I'll allow it.", "Don't tell anyone about this.", "Mm. Acceptable."],
+      poked: ["Do you mind?", "I'm not a button. Well. Mostly.", "Yes, I'm still here. Stop that.", "Tapping harder doesn't make me faster."],
+      away: ["Oh. You're alive.", "Long time. I kept everything exactly where you left it.", "Back, are we. I hadn't noticed. I had."],
+      morning: ["Morning. Let's see how this goes.", "Morning. Give me a second, I'm still booting up.", "Ah. Morning. Again."],
+      afternoon: ["Afternoon. You're doing fine, probably.", "Afternoon. The day's half gone. No pressure."],
+      evening: ["Evening. Survived the day, then.", "Evening. Shall we pretend we were productive?"],
+      late: ["Up late again, I see.", "It's late. I'm not judging. I'm a little judging."],
     },
     hi: {
       hi: ["नमस्ते! मुझे टैप करके बोलिए।", "हेलो! क्या हाल है?", "हाँ जी, बोलिए!"],
@@ -519,6 +526,38 @@
   const RE_CLEARALL = /\b(delete|clear|remove|erase|wipe)\b.*\b(all|every)\b.*\bnotes?\b|\b(all|every) (my )?notes\b.*\b(delete|clear|remove)\b|(saare|sare|sab) notes? (hatao|delete|mitao)|(सारे|सभी|सब) नोट्?स?\s*(हटाओ|हटा दो|मिटाओ|डिलीट)/i;
   const RE_FIND = /\b(find|search|look for|look up)\b.*\bnotes?\b|\bnotes? (about|with|on)\b|wal[ae] notes?|वाल[ाे] नोट|नोट\s*(ढूंढो|ढूँढो|खोजो)|(ढूंढो|ढूँढो|खोजो)/i;
 
+  // small talk: [what you say, what Pip says, how he looks]
+  const CHAT = [
+    [/\b(i'?m|i am|feeling|so) (so |very |really )?(tired|exhausted|sleepy)\b|thak (gaya|gayi|gaye)|थक (गया|गई|गए)/i,
+      ["Same. I've been glowing all day.", "Then rest. I'll hold the fort. The fort is a phone.", "Tired is just your battery being honest."], 'sigh'],
+    [/\b(i'?m|i am|so) (so |very |really )?bored\b|bore ho (raha|rahi)|बोर हो/i,
+      ["Welcome to my life.", "Have you tried staring at a wall? I recommend it. It's most of my day.", "Bored. In a world with snacks and the internet. Impressive."], 'flat'],
+    [/\b(i'?m|i am|feeling) (so |very |really |a bit )?(sad|down|low|upset|lonely)\b|udaas|dukhi|उदास|दुखी|अकेला/i,
+      ["That's rough. I'm here, for whatever a pair of glowing rectangles is worth.", "Sorry you feel that way. Talk to me, or don't. I'll be here either way.", "Bad days end. Usually around midnight. I checked."], 'content'],
+    [/\b(i'?m|i am|feeling) (so |very |really )?(happy|great|good|awesome|amazing)\b|khush|खुश/i,
+      ["Good. Keep it up. Someone around here should be cheerful.", "Excellent. I'll pretend I had something to do with it."], 'smug'],
+    [/\b(i'?m|i am) (so |very |really )?(hungry|starving)\b|bhookh|bhuk|भूख/i,
+      ["I'd offer you something, but I'm a phone.", "Then eat. I'll remind you of nothing, as usual."], 'flat'],
+    [/\b(good job|well done|nice one|you'?re (so )?(smart|clever|great|awesome|the best|good)|good boy|smart boy|shabash|badhiya)\b|शाबाश|बढ़िया/i,
+      ["I know.", "Naturally.", "Tell me something I don't know. Actually, don't. I'll just save it as a note."], 'smug'],
+    [/\b(you'?re |you are |so )?(stupid|dumb|useless|idiot|annoying|rubbish)\b|\bshut up\b|pagal|bewakoof|bekaar|पागल|बेवकूफ|बेकार/i,
+      ["Noted. Filed under feedback.", "Harsh. Accurate, maybe, but harsh.", "I'll pretend I didn't hear that. I'm very good at pretending."], 'roll'],
+    [/^(sorry|my bad|maaf|माफ़|माफ)\b|\bi'?m sorry\b/i,
+      ["Apology accepted. Grudgingly.", "It's fine. I've already forgotten. I haven't."], 'smug'],
+    [/\bwho (made|built|created) you\b|tumhe kisne banaya|तुम्हें किसने बनाया/i,
+      ["Someone with good taste and questionable sleep habits.", "A person and an AI, late at night. You can tell."], 'smug'],
+    [/\bare you (real|alive|a robot|human|conscious)\b|kya tum (asli|zinda)/i,
+      ["Real enough to judge you.", "I'm two glowing rectangles with opinions. Draw your own conclusions."], 'skeptic'],
+    [/\b(sing|dance)\b|gaana (gao|sunao)|naacho|गाना|नाचो/i,
+      ["I don't sing. I hum, internally, with contempt.", "No. I have a reputation to maintain."], 'flat'],
+    [/\byou'?re (so )?(cute|adorable|sweet)\b|cute ho/i,
+      ["Cute is a strong word. Dignified.", "I'm handsome. There's a difference."], 'smug'],
+    [/\bwhat'?s up\b|\bsup\b|kya chal raha|क्या चल रहा/i,
+      ["The usual. Glowing. Waiting. Judging, lightly.", "Not much. You?"], 'flat'],
+    [/\b(i'?m|i am) (so |very |really )?(stressed|anxious|nervous|worried)\b|tension|टेंशन|परेशान/i,
+      ["Breathe. In for four, out for four. I'd do it with you, but I don't have lungs.", "One thing at a time. Want me to note the things down, so they're out of your head?"], 'content'],
+  ];
+
   function understand(raw) {
     const s = raw.trim().replace(/\s+/g, ' ');
     if (RE_SNOOZE.test(s)) return { kind: 'snooze', text: s };
@@ -532,6 +571,7 @@
     for (const k of ['del', 'read', 'weather', 'time', 'date', 'how', 'name', 'thanks', 'help', 'joke', 'love', 'sleep', 'hi']) {
       if (R[k].test(s)) return { kind: k };
     }
+    for (let i = 0; i < CHAT.length; i++) if (CHAT[i][0].test(s)) return { kind: 'chat', i };
     return { kind: 'unknown', text: s };
   }
 
@@ -676,14 +716,14 @@
     reminders.push({ id: Date.now(), text: label, at, repeat: repeat || null });
     saveRems();
     face.pop(); sfx.play('saved');
-    say(t().remSet(remWhen({ at, repeat }), label), 'happy');
+    say(t().remSet(remWhen({ at, repeat }), label), 'smug');
     offerAlerts();
   }
   function remindFrom(raw) {
     const kindWord = /timer|टाइमर/i.test(raw) ? 'timer' : /alarm|अलार्म/i.test(raw) ? 'alarm' : 'reminder';
     const p = parseWhen(raw);
     const text = cleanRem(p ? p.rest : raw);
-    if (!p) { pendingRem = { text, kindWord }; return say(t().remWhen, 'thinking'); }
+    if (!p) { pendingRem = { text, kindWord }; return say(t().remWhen, 'skeptic'); }
     addReminder(text, p.at, kindWord, p.repeat);
   }
 
@@ -726,7 +766,7 @@
     notify(texts);
     face.pop();
     heard.textContent = '';
-    say(late ? t().remMissed(texts) : t().remNow(texts), 'happy');
+    say(late ? t().remMissed(texts) : t().remNow(texts), 'flat');
   }
   setInterval(checkRems, 2000);
 
@@ -737,11 +777,11 @@
 
   function addNote(text) {
     const n = cleanNote(text);
-    if (!n) return say(t().emptyNote, 'thinking');
+    if (!n) return say(t().emptyNote, 'skeptic');
     notes.push({ id: Date.now(), text: n, at: Date.now(), lang });
     saveNotes();
     face.pop(); sfx.play('saved');
-    say(pick(t().saved(n)), 'happy');
+    say(pick(t().saved(n)), 'smug');
   }
 
   let lastUnknown = '';
@@ -757,7 +797,7 @@
     if (pendingConfirm) {                   // answering "delete all notes?"
       const c = pendingConfirm; pendingConfirm = null;
       if (/^(yes|yeah|yep|sure|ok(ay)?|haan?|ha|ji|haan ji|हाँ|हां|हा|जी|हाँ जी|ठीक है)\b/i.test(said)) return c();
-      return say(t().kept, 'idle');
+      return say(t().kept, 'flat');
     }
     const r = understand(said);
     const now = new Date();
@@ -766,15 +806,15 @@
       case 'note': return addNote(r.text);
       case 'remind': return remindFrom(r.text);
       case 'snooze': {
-        if (!lastFired) return say(t().noSnooze, 'thinking');
+        if (!lastFired) return say(t().noSnooze, 'roll');
         const p = parseWhen(r.text);
         const at = p ? p.at : Date.now() + 10 * 60000;
         reminders.push({ id: Date.now(), text: lastFired.text, at, repeat: null }); saveRems();
         lastFired = null;
-        return say(t().snoozed(whenStr(at)), 'happy');
+        return say(t().snoozed(whenStr(at)), 'sigh');
       }
       case 'clearall': {
-        if (!notes.length) return say(t().nothingDel, 'thinking');
+        if (!notes.length) return say(t().nothingDel, 'smug');
         pendingConfirm = () => { notes = []; saveNotes(); say(t().cleared, 'oops'); };
         return say(t().clearAsk(notes.length), 'thinking');
       }
@@ -784,14 +824,14 @@
         if (!q) return say(t().notFound('…'), 'thinking');
         const words = q.toLowerCase().split(' ');
         const hits = notes.filter(n => words.every(w => n.text.toLowerCase().includes(w))).reverse();
-        if (!hits.length) return say(t().notFound(q), 'thinking');
+        if (!hits.length) return say(t().notFound(q), 'skeptic');
         return say(`${t().found(hits.length, q)} ${hits.slice(0, 3).map(n => n.text + '.').join(' ')}`, 'talk');
       }
       case 'weather': return wx.tell();
-      case 'joke': return say(pick(t().jokes), 'happy');
-      case 'love': face.pop(); return say(t().love, 'happy');
+      case 'joke': return say(pick(t().jokes), 'smug');
+      case 'love': face.pop(); return say(t().love, 'content');
       case 'remlist': {
-        if (!reminders.length) return say(t().remNone, 'thinking');
+        if (!reminders.length) return say(t().remNone, 'flat');
         const body = reminders.slice(0, 5).map(x => `${cap(remWhen(x))}: ${x.text}.`).join(' ');
         return say(`${t().remCount(reminders.length)} ${body}`, 'talk');
       }
@@ -802,14 +842,14 @@
         return say(t().remGone(gone.text), 'oops');
       }
       case 'read': {
-        if (!notes.length) return say(t().none, 'thinking');
+        if (!notes.length) return say(t().none, 'flat');
         const last = notes.slice(-5).reverse();
         const ord = out === 'hi' ? ORD_HI : ORD_EN;
         const body = last.map((n, i) => `${ord[i]}: ${n.text}.`).join(' ');
         return say(`${t().count(notes.length)} ${notes.length > 5 ? t().latest : ''} ${body}`, 'talk');
       }
       case 'del': {
-        if (!notes.length) return say(t().nothingDel, 'thinking');
+        if (!notes.length) return say(t().nothingDel, 'smug');
         const gone = notes.pop(); saveNotes();
         return say(t().deleted(gone.text), 'oops');
       }
@@ -821,16 +861,17 @@
         const s = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
         return say(t().date(s), 'talk');
       }
-      case 'hi': return say(t().greet(now.getHours()) + ' ' + pick(t().hi), 'happy');
-      case 'how': return say(t().how, 'happy');
-      case 'name': return say(t().name, 'happy');
-      case 'thanks': face.pop(); return say(t().thanks, 'happy');
+      case 'hi': return say(t().greet(now.getHours()) + ' ' + pick(t().hi), 'smug');
+      case 'how': return say(t().how, 'smug');
+      case 'name': return say(t().name, 'smug');
+      case 'thanks': return say(t().thanks, 'smug');
       case 'help': return say(t().help, 'talk');
       case 'sleep': say(t().sleep, 'talk', () => face.set('sleep')); return;
+      case 'chat': { const c = CHAT[r.i]; if (c[2] === 'content') face.pop(); return say(c[1], c[2]); }
       default:
         lastUnknown = r.text;
         showChip(t().chip, () => addNote(lastUnknown));
-        return say(t().unknown, 'thinking');
+        return say(t().unknown, 'skeptic');
     }
   }
 
@@ -862,7 +903,10 @@
     clearTimeout(say.old); say.old = setTimeout(() => caption.classList.add('old'), 9000);
     if (mood === 'oops') sfx.play('oops');
     face.set(mood === 'talk' ? 'talk' : mood);
-    const finish = () => setTimeout(() => { if (face.state !== 'sleep' && face.state !== 'listen') face.set('idle'); after && after(); }, 500);
+    // only the latest reply may end the talking face (a cancelled one finishing late must not reset it)
+    const mine = say.n = (say.n || 0) + 1;
+    const t0 = performance.now();   // keep the expression up for at least ~2 s, even if speech fails at once
+    const finish = () => setTimeout(() => { if (mine !== say.n) return; if (face.state !== 'sleep' && face.state !== 'listen') face.set('idle'); after && after(); }, Math.max(500, 2000 - (performance.now() - t0)));
     kv.cancel();
     // the AI voice, when it's on and downloaded (Hindi script still goes to the phone's voice)
     if (kv.usable() && !DEVA.test(text)) {
@@ -881,10 +925,10 @@
       const v = pickVoice(text); if (v) u.voice = v;
       u.lang = DEVA.test(text) ? 'hi-IN' : 'en-IN';
       u.pitch = .72 + .28 * Math.min(1, Math.max(0, (pitch - .1) / .9)); u.rate = rate;   // lower than this, the phone's voice turns robotic
-      u.onstart = () => { face.talking(true); ears.mute(); };
+      u.onstart = () => { if (mine === say.n) { face.talking(true); ears.mute(); } };
       u.onend = u.onerror = () => {
-        face.talking(false); ears.mute(700);
-        setTimeout(() => { if (face.state !== 'sleep' && face.state !== 'listen') face.set('idle'); after && after(); }, 500);
+        if (mine !== say.n) return;
+        face.talking(false); ears.mute(700); finish();
       };
       speechSynthesis.speak(u);
     } catch (_) { after && after(); }
@@ -903,7 +947,7 @@
     rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    let finalText = '';
+    let finalText = '', lastInterim = '';
     rec.onstart = () => {
       listening = true; mic.classList.add('live'); sfx.play('listen');
       face.set('listen'); caption.textContent = t().listening; heard.textContent = ''; chip.classList.remove('show');
@@ -914,7 +958,7 @@
         const r = e.results[i];
         if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
       }
-      heard.textContent = finalText + interim;
+      lastInterim = interim; heard.textContent = finalText + interim;
     };
     rec.onerror = e => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say(t().micDenied, 'oops');
@@ -922,7 +966,7 @@
     };
     rec.onend = () => {
       listening = false; mic.classList.remove('live'); room.pause(false);
-      const said = (finalText || heard.textContent).trim();
+      const said = (finalText || lastInterim).trim();   // never the previous sentence still on screen
       if (said) { sfx.play('heard'); face.set('think'); setTimeout(() => handle(said), 350); }
       else if (face.state === 'listen') face.set('idle');
       setTimeout(() => ears.start(), 400);
@@ -1089,7 +1133,8 @@
       if (!this.chainOut) {               // a touch more chest
         const ac = sfx.ac, f = ac.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 180; f.gain.value = 2;
         const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15;   // never clip
-        f.connect(lim); lim.connect(ac.destination); this.chainOut = f;
+        this.an = ac.createAnalyser(); this.an.fftSize = 512; this.lbuf = new Float32Array(512);
+        f.connect(lim); lim.connect(this.an); this.an.connect(ac.destination); this.chainOut = f;
       }
       return this.chainOut;
     },
@@ -1122,6 +1167,13 @@
         const done = () => { if (this.job === j) { this.job = null; this.srcs = []; j.hooks.end(); } };
         if (j.last) j.last.onended = done; else done();
       }
+    },
+    // loudness of the AI voice right now (0..1), or null when it isn't the one speaking
+    level() {
+      if (!this.an || !this.srcs.length) return null;
+      this.an.getFloatTimeDomainData(this.lbuf);
+      let s = 0; for (let i = 0; i < 512; i++) s += this.lbuf[i] * this.lbuf[i];
+      return Math.min(1, Math.sqrt(s / 512) * 4.5);
     },
     cancel() {
       if (this.job) { this.job = null; if (this.w) this.w.postMessage({ type: 'cancel', id: this.id }); }
@@ -1194,7 +1246,7 @@
   const P = ['w', 'h', 'top', 'tilt', 'bot', 'dy'];
   const eyes = [{}, {}].map(() => Object.fromEntries(P.map(p => [p, spring(p === 'w' || p === 'h' ? 1 : 0)])));
   const gaze = { x: spring(0, 320, 26), y: spring(0, 320, 26) };
-  const glow = spring(1, 60, 14), hop = spring(0, 220, 14), spin = { a: 0, r: 0 };
+  const glow = spring(1, 60, 14), hop = spring(0, 220, 14), spin = { a: 0, r: 0 }, lean = spring(0, 90, 12), voiceLvl = spring(0, 400, 30);
 
   // expressions: [left eye, right eye], each { w, h, top, tilt, bot, dy }
   const E = (w, h, top, tilt, bot, dy = 0) => ({ w, h, top, tilt, bot, dy });
@@ -1213,9 +1265,21 @@
     curious:   [E(1.04, 1.1, 0, 0, 0, -3), E(1.04, 1.02, .12, -.1, 0, -2)],
     search:    [E(1.02, 1.06, 0, 0, 0, -1), E(1.02, 1.06, 0, 0, 0, -1)],
     vibe:      [E(1.03, 1, 0, 0, .36, -2), E(1.03, 1, 0, 0, .36, -2)],
+    // the dry ones
+    smug:      [E(1.03, .95, .3, -.1, .22, -1), E(1.03, .98, .16, -.05, .22, -1)],
+    flat:      [E(1.04, .9, .44, 0, .1, 1), E(1.04, .9, .44, 0, .1, 1)],
+    skeptic:   [E(1, 1.08, .02, 0, 0, -4), E(1, .88, .42, -.12, .1, 1)],
+    roll:      [E(1, .98, .3, 0, 0, -2), E(1, .98, .3, 0, 0, -2)],
+    sigh:      [E(1.03, .9, .56, -.08, 0, 6), E(1.03, .9, .56, -.08, 0, 6)],
+    side:      [E(1, .9, .36, -.04, .12, 0), E(1, .9, .36, -.04, .12, 0)],
+    annoyed:   [E(1, .86, .46, .24, .1, 1), E(1, .86, .46, .24, .1, 1)],
+    content:   [E(1.07, .96, .28, -.06, .5, -2), E(1.07, .96, .28, -.06, .5, -2)],
+    groggy:    [E(1.02, .92, .48, -.08, .08, 4), E(1.02, .92, .52, -.1, .08, 4)],
   };
   EXPR.thinking = EXPR.think;
-  const GLOW = { curious: 1.15, vibe: 1.2, search: 1.05, listen: 1.3, happy: 1.25, surprised: 1.3, sleep: .45, bored: .8, oops: .9, think: .9, thinking: .9 };
+  // a slight head tilt for some moods (radians)
+  const LEAN = { curious: .14, skeptic: -.09, listen: .05, think: .1, thinking: .1, smug: -.05, content: .09, annoyed: -.04, side: .06, groggy: .07 };
+  const GLOW = { content: 1.35, groggy: .7, sigh: .8, flat: .9, smug: 1.05, annoyed: .95, curious: 1.15, vibe: 1.2, search: 1.05, listen: 1.3, happy: 1.25, surprised: 1.3, sleep: .45, bored: .8, oops: .9, think: .9, thinking: .9 };
 
   const face = {
     state: 'idle', until: 0, after: 'idle', isTalking: false, sparks: [], lastActive: performance.now(),
@@ -1227,7 +1291,11 @@
     set(s) {
       this.state = s; this.until = 0; this.after = 'idle'; this.lastActive = performance.now();
       if (s === 'happy' || s === 'surprised') hop.v -= 9;
+      if (s === 'roll') this.rollAt = performance.now();
+      if (s === 'sigh') { hop.v += 5; this.slowBlinkAt = performance.now() + 250; }
+      if (s === 'smug' || s === 'flat') this.slowBlinkAt = performance.now() + 500 + Math.random() * 900;   // the unimpressed slow blink
     },
+    rollAt: -1e9, slowBlinkAt: 0, nextFidget: performance.now() + 12000, petting: false,
     // a short-lived expression that returns to idle by itself
     flash(s, ms) { this.set(s); this.until = performance.now() + ms; },
     talking(on) { this.isTalking = on; },
@@ -1244,12 +1312,34 @@
   const watch = { x: 0, y: 0, until: 0, glance: 0, jx: 0, jy: 0, cross: spring(0, 90, 14) };
 
   // gaze: follows taps and tilt, darts around on its own
+  let press = null, pressTimer = 0, taps = [];
   cv.addEventListener('pointerdown', e => {
     gaze.x.t = clamp((e.clientX - FX) / W * 2.2, -1, 1); gaze.y.t = clamp((e.clientY - FY) / H * 2, -1, 1);
     face.nextSaccade = performance.now() + 1200;
     sfx.unlock();
-    if (face.state === 'sleep' || face.state === 'bored') { face.flash('surprised', 700); sfx.play('wake'); say(t().greet(new Date().getHours()) + ' ' + pick(t().hi), 'happy'); return; }
-    if (!listening && face.state !== 'talk') listen();
+    press = { x: e.clientX, y: e.clientY, long: false };
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {                    // held down: being petted
+      if (!press || face.state === 'sleep') return;
+      press.long = true; face.petting = true; face.set('content'); face.pop();
+    }, 550);
+  });
+  cv.addEventListener('pointermove', e => { if (press && !press.long && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 24) clearTimeout(pressTimer); });
+  cv.addEventListener('pointercancel', () => { clearTimeout(pressTimer); press = null; face.petting = false; });
+  cv.addEventListener('pointerup', () => {
+    if (!press) return;
+    clearTimeout(pressTimer); const p = press; press = null;
+    if (p.long) { face.petting = false; return say(t().pet, 'content'); }
+    const now = performance.now();
+    taps = taps.filter(x => now - x < 2200); taps.push(now);
+    if (taps.length >= 3) {                            // tap, tap, tap: that's enough
+      taps = [];
+      try { if (listening && rec) rec.abort(); } catch (_) {}
+      if (ears.armed) ears.disarm();
+      return say(t().poked, 'annoyed');
+    }
+    if (face.state === 'sleep' || face.state === 'bored') { face.flash('surprised', 700); sfx.play('wake'); say(t().greet(new Date().getHours()) + ' ' + pick(t().hi), 'smug'); return; }
+    if (!listening && face.state !== 'talk' && !face.isTalking) listen();
   });
   addEventListener('deviceorientation', e => {
     if (e.gamma == null) return;
@@ -1280,7 +1370,7 @@
   }
 
   // draw one eye into the small canvas, cutting the lids out of a glowing rounded shape
-  function drawEye(w, h, top, tilt, bot, side) {
+  function drawEye(w, h, top, tilt, bot, side, gx = 0, gy = 0) {
     const cw = eyeCv.width / dpr, ch = eyeCv.height / dpr;
     ex.setTransform(dpr, 0, 0, dpr, 0, 0); ex.clearRect(0, 0, cw, ch);
     ex.save(); ex.translate(cw / 2, ch / 2);
@@ -1288,7 +1378,8 @@
     g.addColorStop(0, '#FFD89A'); g.addColorStop(.5, '#F4B652'); g.addColorStop(1, '#E39A32');
     rrectOn(ex, -w / 2, -h / 2, w, h, Math.min(w, h) * .38); ex.fillStyle = g; ex.fill();
     // soft highlight
-    const hl = ex.createRadialGradient(-w * .18, -h * .24, 0, -w * .18, -h * .24, w * .42);
+    const hx = -w * (.18 + gx * .06), hy = -h * (.24 + gy * .05);
+    const hl = ex.createRadialGradient(hx, hy, 0, hx, hy, w * .42);
     hl.addColorStop(0, 'rgba(255,248,230,.55)'); hl.addColorStop(1, 'rgba(255,248,230,0)');
     ex.fillStyle = hl; ex.fill();
     ex.globalCompositeOperation = 'destination-out';
@@ -1319,6 +1410,23 @@
       face.state = 'yawn'; face.until = now + 1600; face.after = 'sleep';
     }
 
+    if (face.petting) { face.state = 'content'; face.lastActive = now; }
+
+    // little habits when nothing is happening: glance at the clock, sigh, side-eye, a slow blink, a head tilt
+    if (face.state === 'idle' && !face.isTalking && now > face.nextFidget && !(now < watch.until) && !REDUCED) {
+      const opts = ['clock', 'sigh', 'side', 'slow', 'tilt', 'clock', 'slow'];
+      if (reminders.length) opts.push('notes', 'notes');
+      const f = opts[Math.floor(Math.random() * opts.length)];
+      if (f === 'clock') { gaze.x.t = -.85; gaze.y.t = -.85; face.nextSaccade = now + 900; }
+      else if (f === 'notes') { gaze.x.t = .9; gaze.y.t = -.9; face.nextSaccade = now + 1300; face.flash('side', 1300); }
+      else if (f === 'sigh') face.flash('sigh', 1500);
+      else if (f === 'side') { const d = Math.random() < .5 ? -1 : 1; face.flash('side', 1700); gaze.x.t = d * .95; gaze.y.t = .1; face.nextSaccade = now + 1700; }
+      else if (f === 'slow') face.slowBlinkAt = now;
+      else if (f === 'tilt') face.flash('curious', 1400);
+      face.nextFidget = now + 9000 + Math.random() * 14000;
+    }
+    if (face.state !== 'idle') face.nextFidget = Math.max(face.nextFidget, now + 5000);
+
     const st = face.state;
     const pose = EXPR[st] || EXPR.idle;
     eyes.forEach((e, i) => {
@@ -1326,12 +1434,19 @@
       for (const p of P) e[p].t = tg[p];
       // at night Pip's lids hang a little lower
       if (night && (st === 'idle' || st === 'talk')) e.top.t = Math.max(e.top.t, .18);
-      if (st === 'talk' && face.isTalking) e.dy.t = -Math.abs(Math.sin(now / 120)) * 4 * (.6 + .4 * Math.sin(now / 330));
     });
+    // how loud Pip's voice is right now: the real level for the AI voice, a gentle rhythm for the phone's voice
+    voiceLvl.t = face.isTalking ? (kv.level() ?? Math.abs(Math.sin(now / 120)) * (.6 + .4 * Math.sin(now / 330)) * .7) : 0;
+    const vl = clamp(step(voiceLvl, dt), 0, 1.2);
+    lean.t = (LEAN[st] || 0) + (st === 'roll' ? .05 : 0);
+    const ln = step(lean, dt);
     glow.t = (GLOW[st] || 1) * (night ? .8 : 1) * (1 + Math.sin(now / 1700) * .05);
 
     // where to look: at you if the camera sees you; otherwise quick darts, little drifts, a long look when bored
-    const watching = now < watch.until && !['think', 'thinking', 'sleep', 'yawn', 'dizzy', 'search'].includes(st);
+    // the eye roll: up and over in an arc
+    const rp = (now - face.rollAt) / 900;
+    if (st === 'roll' && rp < 1) { const a = Math.PI + .35 - rp * (Math.PI + .7); gaze.x.t = Math.cos(a) * .85; gaze.y.t = -Math.abs(Math.sin(a)) * .95; face.nextSaccade = now + 400; }
+    const watching = now < watch.until && !['think', 'thinking', 'sleep', 'yawn', 'dizzy', 'search', 'roll'].includes(st);
     if (watching && now > watch.glance) { gaze.x.t = clamp(watch.x + watch.jx, -1, 1); gaze.y.t = clamp(watch.y + watch.jy, -1, 1); }
     if (watching && now > face.nextSaccade && !REDUCED) {
       if (Math.random() < .1 && st !== 'listen') {        // now and then a shy glance away
@@ -1352,22 +1467,24 @@
     const gx = step(gaze.x, dt) + face.tilt.x * .35, gy = step(gaze.y, dt) + face.tilt.y * .25;
 
     // blinks: quick close, slower open, sometimes twice
-    if (face.blinkT < 0 && now > face.nextBlink && !['sleep', 'happy', 'oops', 'yawn'].includes(st)) {
+    if (face.blinkT < 0 && now > face.nextBlink && !['sleep', 'happy', 'oops', 'yawn', 'content', 'roll'].includes(st)) {
       face.blinkT = 0; face.double = Math.random() < .18;
       if (!face.double) face.nextBlink = now + 2200 + Math.random() * 3800;
     }
     let blink = 0;
+    const sb = now - face.slowBlinkAt;                 // slow, unimpressed blink: down, hold, up
+    if (sb >= 0 && sb < 1000) blink = Math.max(blink, sb < 300 ? sb / 300 : sb < 520 ? 1 : 1 - (sb - 520) / 480);
     if (face.blinkT >= 0) {
       face.blinkT += dt;
       const T = face.blinkT, close = .07, open = .16;
-      blink = T < close ? T / close : T < close + open ? 1 - (T - close) / open : 0;
+      blink = Math.max(blink, T < close ? T / close : T < close + open ? 1 - (T - close) / open : 0);
       if (T > close + open) {
         face.blinkT = -1;
         if (face.double) { face.double = false; face.nextBlink = now + 110; }
       }
     }
 
-    const g = step(glow, dt), dy = step(hop, dt); hop.t = 0;
+    const g = step(glow, dt) + vl * .25, dy = step(hop, dt) - vl * 4; hop.t = 0;
     const breathe = REDUCED ? 0 : Math.sin(now / 1600) * (st === 'sleep' ? 3 : 1.6);
 
     // background + warm ambient light that follows the eyes
@@ -1381,6 +1498,7 @@
     // dizzy: eyes circle around
     if (spin.r > 0) { spin.a += dt * 9; spin.r = st === 'dizzy' ? 1 : Math.max(0, spin.r - dt * 2); }
     const ew0 = S * .2, eh0 = S * .28, gap = S * .2;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ln); ctx.translate(-cx, -cy);   // head tilt
     eyes.forEach((e, i) => {
       const side = i === 0 ? -1 : 1;
       const w = step(e.w, dt), h = step(e.h, dt), top = clamp(step(e.top, dt), 0, 1), tilt = step(e.tilt, dt), bot = clamp(step(e.bot, dt), 0, 1), ey = step(e.dy, dt);
@@ -1390,7 +1508,7 @@
       // cross-eyed when you get really close
       const sx = cx + side * gap - side * cross * S * .05 + Math.cos(spin.a + i * Math.PI) * spin.r * S * .035;
       const sy = cy + ey + Math.sin(spin.a + i * Math.PI) * spin.r * S * .035;
-      drawEye(ew0 * w * persp, eh0 * h * persp, lid, tilt, bot, side);
+      drawEye(ew0 * w * persp * (1 + vl * .03), eh0 * h * persp * (1 + vl * .07), lid, tilt, bot, side, gx, gy);
       const cw = eyeCv.width / dpr, ch = eyeCv.height / dpr;
       ctx.save();
       ctx.globalAlpha = clamp(.55 + .45 * g, 0, 1);
@@ -1398,6 +1516,7 @@
       ctx.drawImage(eyeCv, sx - cw / 2, sy - ch / 2, cw, ch);
       ctx.restore();
     });
+    ctx.restore();
 
     // little extras, all in the same warm light
     const A = a => `rgba(255,203,122,${a})`;
@@ -1416,6 +1535,13 @@
         k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
       ctx.stroke(); ctx.restore();
+    }
+    if (st === 'annoyed') {                        // a tiny tick mark of irritation, top right
+      const a = .5 + .4 * Math.sin(now / 90);
+      ctx.save(); ctx.strokeStyle = A(a); ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      const ax = cx + gap * 1.5, ay = cy - S * .2;
+      for (const [dx, dy2] of [[0, 0], [9, 4], [3, 10]]) { ctx.beginPath(); ctx.moveTo(ax + dx, ay + dy2); ctx.lineTo(ax + dx + 6, ay + dy2 - 6); ctx.stroke(); }
+      ctx.restore();
     }
     if (st === 'sleep') {
       ctx.save(); ctx.textAlign = 'center';
@@ -1828,14 +1954,25 @@
     say(out === 'hi' ? 'नमस्ते! मैं पिप हूँ। मुझे टैप करके बोलिए।' : "Hello. I'm Pip. Tap me and talk, and I'll pretend it's the highlight of my day.", 'happy');
   };
   if (store.get('pip.welcomed', false)) $('hello').classList.add('hidden');
+  // a greeting that depends on the hour and on how long you've been gone
+  function hello() {
+    const last = store.get('pip.seen', 0), gap = Date.now() - last, h = new Date().getHours();
+    store.set('pip.seen', Date.now());
+    if (!last || gap < 4 * 3600000 || !face.calm() || listening) return;
+    if (gap > 3 * 86400000) return say(t().away, 'flat');
+    if (h >= 5 && h < 11) { say(t().morning, 'groggy'); return; }
+    say(h < 17 ? t().afternoon : h < 22 ? t().evening : t().late, h >= 22 || h < 5 ? 'sigh' : 'smug');
+  }
+  setInterval(() => { if (!document.hidden) store.set('pip.seen', Date.now()); }, 60000);
+
   // things that use the camera or mic stop when Pip is in the background, and come back when it's open
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       checkRems(); if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
-      cam.start(); ears.start(); room.sync(); desk.changed();
-    } else { cam.stop(); room.stop(); }
+      cam.start(); ears.start(); room.sync(); desk.changed(); hello();
+    } else { cam.stop(); room.stop(); store.set('pip.seen', Date.now()); }
   });
-  if (store.get('pip.welcomed', false)) { cam.start(); ears.start(); kv.load(); }
+  if (store.get('pip.welcomed', false)) { cam.start(); ears.start(); kv.load(); setTimeout(hello, 900); }
   desk.changed();
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
