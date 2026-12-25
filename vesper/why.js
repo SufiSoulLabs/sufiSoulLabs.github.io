@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { U, WET } from './look.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, soft = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 export const WHY = { comic: 1.7, out: 5.0, last: 10.8, hand: 16.2, into: 18.6, safe: 21.4, end: 27.2, lamps: 2.6 };
-const LINES = [[.7, 'Every window in this city had somebody in it.', 3.7], [5.5, 'Then something dark got into the walls. The lights went out, and the water rose.', 4.8], [11.3, 'His own building was the last. He knew everyone in it.', 4.4], [16.6, 'He put his hand on the wall to hold it back.', 1.9], [18.9, 'It went into him instead.', 2.3], [21.9, 'Their lights came back on. So he went to find the next one.', 4.8]];
+const LINES = [[.7, 'Every window in this city had somebody in it.', 3.7], [5.5, 'Then the dark got into the walls. The lights went out, and the water rose.', 4.8], [11.3, 'His own building was the last. He knew everyone in it.', 4.4], [16.6, 'He put his hand on the wall to hold it back.', 1.9], [18.9, 'It went into him instead.', 2.3], [21.9, 'Their lights came back on. So he went to find the next one.', 4.8]];
 // every lamp in the city, on or off
 export const lamps = (W, g, on) => { g.on = on ? 2 : 0; g.lit = on ? g.h + 2 : g.h; W.set(g); };
 // the home he starts beside: always lit, never one of the nine
