@@ -1,21 +1,17 @@
-// How sharp the picture is. A phone that saves power draws 30 pictures a second on purpose, and blurring the game does not make it faster.
-// So: lower it only for a machine that struggles, check that it helped, put it back if it did not, and try full sharpness again later.
-export function makeSharp(full, low = .75, step = .25) {
-  let now = full, rest = 0, was = 0, from = 0, n = 0, sum = 0, good = 0, wait = 20, skip = 0; const mean = [];
-  const set = r => { now = Math.max(low, Math.min(full, r)); skip = .4; return now; };
+// How sharp the picture is, and how evenly pictures come. The eye forgives a softer picture long before it forgives an uneven one.
+// Lower it as soon as one picture in eight is late. If even the softest is late, show every second beat of the screen, at worst every third: a steady 30 looks smoother than a ragged 45.
+export function makeSharp(full, { start = full, low = .5, step = .2, cool = false } = {}) {   // cool: a phone. Never more than about 60 a second, so it stays cool and keeps its speed
+  let now = Math.min(start, full), top = full, beat = 1 / 60, every = 1, last = -1, rest = 0, n = 0, late = 0, sum = 0, good = 0, age = 0, tried = 0;
+  const want = () => Math.max(every * beat, cool ? 0 : 1 / 60), set = r => { now = Math.round(Math.max(low, Math.min(top, r)) * 100) / 100; rest = .35; n = late = sum = good = 0; return now; };
   return {
-    get now() { return now; }, get rest() { return rest; },
-    idle(gaps) { const s = gaps.filter(g => g > .002).sort((a, b) => a - b); if (s.length > 4) rest = Math.min(.034, s[s.length >> 1]); },   // the pace of an empty page: the fastest this screen will go
+    get now() { return now; }, get every() { return every; }, get beat() { return beat; },
+    idle(gaps) { const s = gaps.filter(g => g > .002).sort((a, b) => a - b); if (s.length > 4) beat = Math.min(.034, s[s.length >> 1]); every = cool && beat < .0095 ? 2 : 1; },   // the pace of an empty page: the beat of this screen. A phone that saves power already says 30 here
+    due(ms) { if (last >= 0 && ms > last && (ms - last) / 1000 < (every - .5) * beat) return false; last = ms; return true; },                         // is it time for the next picture?
     tick(gap) {                                                         // seconds since the last picture. Gives a new sharpness, or 0 for no change
-      if (gap > 1) return 0; if (skip > 0) { skip -= gap; return 0; } mean.push(gap); sum += gap; n++; if (sum < 1 || n < 8) return 0;
-      mean.sort((a, b) => a - b); const t = mean[n >> 1], span = sum; mean.length = n = sum = 0;                                               // the middle one, so a single hitch counts for nothing
-      if (!rest || t < rest) rest = t;
-      if (was) {                                                        // we lowered it a moment ago. Did that help?
-        if (t < was * .88) { was = 0; good = 0; wait = Math.min(480, wait * 2); return t > Math.max(.024, rest * 1.35) && now > low ? (was = t, from = now, set(now - step)) : 0; }
-        if (now > low && now > from - step * 2 + .01) return set(now - step);                                                                    // one more step before giving up: a screen shows only every whole beat
-        rest = Math.min(was, t); was = 0; good = 0; return set(from);                                                                               // no: this is simply how fast it goes
-      }
-      if (t > Math.max(.024, rest * 1.35)) { good = 0; if (now > low) { was = t; from = now; return set(now - step); } return 0; }
-      good += span; if (now < full && good > wait) { good = 0; return set(now + step); } return 0;
+      if (gap > 1) return 0; age += gap; if (rest > 0) { rest -= gap; return 0; } n++; sum += gap; if (gap > want() * 1.4) late++; if (sum < 1 || n < 12) return 0;
+      const bad = late / n, mean = sum / n, slow = mean / want(); n = late = sum = 0;
+      if (bad > .12) { good = 0; if (tried) { top = now - step; tried = 0; }                                                       // we went up and it was too much: never again this evening
+        if (now > low + .01) return set(now - step * (slow > 1.7 ? 2 : 1)); if (every < 3 && every * beat < .034) { every++; top = full; return set(now); } return 0; }   // half as many pictures leaves time for sharper ones
+      good++; if (tried && good > 3) tried = 0; if (now < top - .01 && good >= (age < 40 ? 4 : 20)) { tried = 1; return set(now + step); } return 0;
     } };
 }
