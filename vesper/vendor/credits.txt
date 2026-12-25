@@ -1,0 +1,13 @@
+Recorded moves: Universal Animation Library 1 and 2 by Quaternius, https://quaternius.com, CC0 1.0.
+Cloth cape: written for this game after the method described in threejs-ops, https://github.com/0xDarkMatter/claude-mods, MIT, which credits "Oil paint" by blendi, MIT.
+Vesper's anatomy, face shapes and skin weights start from MakeHuman data, https://www.makehumancommunity.org, CC0 1.0, as packaged in "anny" by Naver. The costume, hair, eyes and drawn face are made for this game.
+The comic look follows ideas (no code or pictures) from two MIT projects: spider-verse-look in https://github.com/IshaanKalra2103/creative-skills and https://github.com/ishuagrawal/spiderverse-3d.
+Fight design (taking turns, a warning before every shot, very short freezes on a hit) follows ideas, no code or art, from Shade Verse, https://github.com/shifatmasud/shade-verse, MIT, and threejs-ops in claude-mods, MIT. The lighter Vesper was made with meshoptimizer by Arseny Kapoulkine, https://github.com/zeux/meshoptimizer, MIT.
+The comic story pages follow the panel rules (ideas, no code or pictures) in sketch-storyboarding and comic-cover, https://github.com/IshaanKalra2103/creative-skills, MIT.
+Music: composed for this game, built and rendered with cozy-tracker by Gand (Arda Karaduman), https://github.com/gandtr/cozy-tracker, MIT, whose synthesized instruments it uses.
+Lightning: the idea of a strike that grows and splits comes from Lightning-VFX by Sahil K, https://github.com/SahilK-027/Lightning-VFX, MIT. No code was copied.
+Umbra learning a move and answering it: the idea comes from Shadow Of The Wheel by ngoduchieu2007-cpu, https://github.com/ngoduchieu2007-cpu/Shadow-Of-The-Wheel, MIT. No code was copied.
+Pen strokes on dark walls: the idea of hatching that follows the light comes from Moebius Core by Checkpoint-Forge, https://github.com/Checkpoint-Forge/moebius-core, MIT. No code was copied.
+Skimming: the idea that air close to the ground carries a glider comes from wind-glider by big-dimple, https://github.com/big-dimple/wind-glider. No code was copied.
+Wind: the idea of a gust worked out from place and time comes from Papertrails by xikhar, https://github.com/xikhar/papertrails, MIT. No code was copied.
+Pacing, title and ending pages follow advice (no code) in ai-game-designer by bunhine0452, https://github.com/bunhine0452/ai-game-designer, MIT.

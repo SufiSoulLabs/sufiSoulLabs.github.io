@@ -479,3 +479,12 @@ footer{ background:var(--navy); color:rgba(255,255,255,.6); text-align:center; f
   .projectlist:not(.wide) span{ padding:10px; font-size:.82em; }
   .projectlist:not(.wide) span b{ font-size:1.2em; }
 }
+/* Vesper: the game's own title view. Words on the dark left side; on phones, below his face */
+.projectlist.vesper{ background-origin:border-box !important; background-repeat:no-repeat !important; background:linear-gradient(90deg, rgba(13,11,30,.92) 0 22%, rgba(13,11,30,0) 62%), url(../vesper/card.webp) 50% 33% / cover #1d1a38; min-height:38vh; }
+.projectlist.vesper span{ margin-right:auto; max-width:420px; text-align:left; padding-left:36px; }
+.projectlist.vesper .badge{ margin-left:0; }
+@media(max-width:600px){
+  .projectlist.vesper{ background:linear-gradient(rgba(13,11,30,0) 45%, rgba(13,11,30,.94) 74%), url(../vesper/card.webp) 76% 0 / auto 100% #1d1a38; min-height:52vh; }
+  .projectlist.vesper span{ max-width:none; text-align:center; padding:16px; margin-top:auto; }
+  .projectlist.vesper .badge{ margin:10px auto 0; }
+}

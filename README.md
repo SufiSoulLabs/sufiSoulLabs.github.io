@@ -10,6 +10,7 @@
 | [`/aqi/`](https://sufisoullabs.github.io/aqi/) | **Clear Air Check**: India's official AQI compared with independent sources, all on the Indian AQI scale. |
 | [`/patents/`](https://sufisoullabs.github.io/patents/) | **Second Chance Patents**: expired patents re-imagined for underprivileged communities, with the BigQuery queries used to find them. |
 | [`/carryover/`](https://sufisoullabs.github.io/carryover/) | **Carryover**: exports Microsoft To Do lists (retiring 30 June 2027) for Todoist, Notion, Obsidian, spreadsheets and calendar apps. Runs in the browser with read-only Microsoft sign-in (client ID in `carryover/app.js`; the app registration uses the SPA platform with redirect URI `https://sufisoullabs.github.io/carryover/`). Step-by-step guides for each destination app live in subfolders. |
+| [`/vesper/`](https://sufisoullabs.github.io/vesper/) | **Vesper**: a 3D superhero game. This folder is a built copy of [SufiSoulLabs/vesper](https://github.com/SufiSoulLabs/vesper): change the game there, run `bash painting/build.sh OUT`, copy the result here, and keep `card.webp`, `share.jpg` and the description lines in the head of `index.html`. |
 | [`/services/`](https://sufisoullabs.github.io/services/) | **Websites for local businesses**: what I offer, pricing, and links to the sample sites. |
 | [`/demos/`](https://sufisoullabs.github.io/demos/clinic/) | Sample sites for made-up businesses (clinic, coaching centre, home bakery) and a WhatsApp-style AI assistant demo (`/demos/assistant/`), linked from `/services/`. |
 

@@ -1,0 +1,1 @@
+The hounds: "Fox", Khronos glTF sample assets. Model by PixelMannen (CC0 1.0); rigging and animation by @tomkranis (CC BY 4.0); glTF conversion by @AsoboStudio and @scurest (CC BY 4.0). Changed: picture removed, points merged, drawn as a shadow. https://github.com/KhronosGroup/glTF-Sample-Assets
