@@ -488,3 +488,21 @@ footer{ background:var(--navy); color:rgba(255,255,255,.6); text-align:center; f
   .projectlist.vesper span{ max-width:none; text-align:center; padding:16px; margin-top:auto; }
   .projectlist.vesper .badge{ margin:10px auto 0; }
 }
+
+/* cards with a real picture of the work, like Vesper's: words on the left, on a phone or tablet below the picture. Pictures in cards/, the left edge of two of them fades out */
+.projectlist.gulal, .projectlist.kintsugi, .projectlist.typo{ background-origin:border-box !important; background-repeat:no-repeat !important; min-height:38vh; }
+.projectlist.gulal{ background:linear-gradient(90deg, rgba(12,8,20,.92) 0 20%, rgba(12,8,20,0) 62%), url(../cards/gulal.webp) 50% 50% / cover #0c0814; }
+.projectlist.kintsugi{ background:url(../cards/kintsugi.webp) 100% 50% / auto 100% #cfd6e0; }
+.projectlist.typo{ background:url(../cards/typo.webp) 100% 50% / auto 100% #e9e6dd; }
+.projectlist.gulal span, .projectlist.kintsugi span, .projectlist.typo span{ margin-right:auto; max-width:420px; text-align:left; padding-left:36px; }
+.projectlist.kintsugi span{ color:#1c2f63; } .projectlist.typo span{ color:#22301c; }
+.projectlist.gulal .badge, .projectlist.kintsugi .badge, .projectlist.typo .badge{ margin-left:0; }
+@media (max-width:900px){
+  .projectlist.gulal, .projectlist.kintsugi, .projectlist.typo{ min-height:46vh; }
+  .projectlist.gulal{ background:linear-gradient(rgba(12,8,20,0) 40%, rgba(12,8,20,.94) 74%), url(../cards/gulal.webp) 40% 0 / cover #0c0814; }
+  .projectlist.kintsugi{ background:linear-gradient(rgba(207,214,224,0) 50%, #cfd6e0 68%), url(../cards/kintsugi.webp) 50% 0 / auto 72% #cfd6e0; }
+  .projectlist.typo{ background:url(../cards/typo.webp) 50% 0 / max(100%, 430px) auto #e9e6dd; }
+  .projectlist.gulal span, .projectlist.kintsugi span, .projectlist.typo span{ max-width:none; text-align:center; padding:16px; margin-top:auto; }
+  .projectlist.gulal .badge, .projectlist.kintsugi .badge, .projectlist.typo .badge{ margin:10px auto 0; }
+}
+@media (max-width:600px){ .projectlist.typo{ min-height:38vh; } }

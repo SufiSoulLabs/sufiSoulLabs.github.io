@@ -35,4 +35,7 @@ The home page also links these projects. Each lives in its own repo and publishe
 | [Honest HRV](https://sufisoullabs.github.io/honest-hrv/) | Heart rate variability from an Android phone's camera and flash; shows no score when the signal is too noisy. |
 | [The ASCII Show](https://sufisoullabs.github.io/The-ASCII-show/) | Five short films drawn in ASCII characters, with sound, flipped like TV channels. |
 | [The Oracle of Glass](https://sufisoullabs.github.io/oracle-of-glass/) | A WebGL marble-and-glass bust with a neural network that evolves inside it. |
+| [Gulal](https://sufisoullabs.github.io/gulal/) | Throw clouds of Holi colour into the air: a fluid simulation (WebGL2). |
+| [Kintsugi](https://sufisoullabs.github.io/kintsugi/) | A porcelain vase you can break three times; turning time back mends it with gold. |
+| [Typo](https://sufisoullabs.github.io/typo/) | Words that take root as you type, in moss, ink or chimes. |
 | [Halcyon](https://sufisoullabs.github.io/Halcyon/) | Free flight over seven painted mirror-water worlds (React + Three.js). |
