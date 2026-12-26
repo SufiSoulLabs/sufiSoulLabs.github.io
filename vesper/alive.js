@@ -1,4 +1,5 @@
 // What no recording has in it, laid over every pose: a trunk that carries on when he brakes and shudders when it is hit, and a head that looks at somebody.
+// bones: { Spine1, Spine2, Neck, Head }, whatever yours are called. The group faces along x
 //   const alive = new Alive(rootGroup, bones);   every picture: alive.before(); mixer.update(dt) or not; alive.after(dt, group.quaternion, { give, look, sway })
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), t = V(), u = V(), r = V(), q = new THREE.Quaternion(), p = new THREE.Quaternion(), w = new THREE.Quaternion(), I = new THREE.Quaternion(), NONE = new THREE.Quaternion(), AHEAD = V(1, 0, 0);
