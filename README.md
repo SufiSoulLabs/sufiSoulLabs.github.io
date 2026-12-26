@@ -33,7 +33,7 @@ The home page also links these projects. Each lives in its own repo and publishe
 | [Sloww](https://sufisoullabs.github.io/Sloww/) | A calm thinking studio: brain dumps, a priority mind map and pattern spotting. |
 | [Blooom](https://sufisoullabs.github.io/Blooom/) | A calm goal app: steady streaks, one-tap feeling check-ins and a 28-day rhythm reflection. |
 | [Honest HRV](https://sufisoullabs.github.io/honest-hrv/) | Heart rate variability from an Android phone's camera and flash; shows no score when the signal is too noisy. |
-| [The ASCII Show](https://sufisoullabs.github.io/The-ASCII-show/) | Five short films drawn in ASCII characters, with sound, flipped like TV channels. |
+| [The ASCII Show](https://sufisoullabs.github.io/The-ASCII-show/) | Eight short films drawn in ASCII characters, with sound, flipped like TV channels. |
 | [The Oracle of Glass](https://sufisoullabs.github.io/oracle-of-glass/) | A WebGL marble-and-glass bust with a neural network that evolves inside it. |
 | [Gulal](https://sufisoullabs.github.io/gulal/) | Throw clouds of Holi colour into the air: a fluid simulation (WebGL2). |
 | [Kintsugi](https://sufisoullabs.github.io/kintsugi/) | A porcelain vase you can break three times; turning time back mends it with gold. |
