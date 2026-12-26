@@ -69,7 +69,9 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
   function flee(g) {
     const last = (g.hops || 0) + 1 >= WILL.cuts(J.taken).length, q = g.parts[0], open = []; g.on = 0; W.set(g);
     if (!last) for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const h of [.35, .6, .85]) { const y = mix(WET.H + 5, Math.min(q.y1 - 3, WET.H + 34), h), at = V(x ? (x > 0 ? q.x1 : q.x0) + x * 2.4 : (q.x0 + q.x1) / 2, y, z ? (z > 0 ? q.z1 : q.z0) + z * 2.4 : (q.z0 + q.z1) / 2); if (fx.ray(at, V(x, 0, z), 9) < 7 || fx.floor(at.x, at.y + .5, at.z) > at.y - 2) continue; const l = at.distanceTo(P.p); if (l > 9) open.push({ at, s: -Math.abs(l - 26) + R() * 9 + (!g.hops && !crosses(P.p, at, q) ? 16 : 0) }); }
-    open.sort((x, y) => y.s - x.s); const cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2, to = open.length ? open[0].at : V(cx, fx.floor(cx, 1e4, cz) + 2.2, cz);
+    open.sort((x, y) => y.s - x.s); const cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2;
+    // on the roof itself, beside a mast or a spire and never on its tip
+    const roof = () => { for (const r of [0, 3, 5, 7]) for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const y = fx.floor(cx + x * r, 1e4, cz + z * r); if (Math.abs(y - g.h) < 5) return V(cx + x * r, y + 2.2, cz + z * r); } return V(cx, fx.floor(cx, 1e4, cz) + 2.2, cz); }, to = open.length ? open[0].at : roof();
     const from = P.p.clone().setY(P.p.y + 1.2), path = route(from, to, q); w.chase = { g, path, at: from, to, lag: P.p.clone().setY(P.p.y + 1.2) }; P.drain = null; P.charge = 0; go('chase'); Sound.play('dark'); Sound.play('blast'); fx.shake(.35); fx.burst(P.p, 24, 11, RED, .5); fx.refill();
     tell(once.run ? open.length ? 'There it goes!' : 'It is on the roof!' : open.length ? 'The darkness got away! Chase it and catch it.' : 'The darkness got away! It is on the roof. Catch it.', 3.4); once.run = 1; }
   function caught() { const q = w.chase, g = q.g; g.hops = (g.hops || 0) + 1; Sound.play('hit'); Sound.note(1 + g.hops * 2); fx.freeze(.07); fx.shake(.3); fx.ring(q.at, UP, 8, HOT, .5); fx.burst(q.at, 34, 12, RED, .5); P.kick = 1; P.dashT = 0; P.v.multiplyScalar(.4); const cuts = WILL.cuts(J.taken); w.chase = null; go(''); if (g.hops >= cuts.length) { birds.m.visible = false; fx.empty(g); } else { P.charge = cuts[g.hops] || 1; g.lit = mix(g.h, WET.H, P.charge); W.set(g); flee(g); } }
@@ -82,7 +84,7 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
   // ---- every step. True: he is not the player's just now
   w.step = (dt, hit) => {
     w.t += dt; const s = w.state, E = held.E, fight = !!J.foe && !J.scene, wants = s === 'call' || s === 'loose' || s === 'thirst' || s === 'drink';
-    if (s === 'chase') { const q = w.chase; if (P.drain || J.foe || P.p.distanceTo(q.to) > 130) lose(); else if (w.t > .5 && (q.at.distanceTo(a.copy(P.p).setY(P.p.y + 1)) < 3.4 || q.at.distanceTo(a) < 5 && P.dashT > 0)) caught(); return false; }
+    if (s === 'chase') { const q = w.chase; if (P.drain || J.foe || Math.hypot(P.p.x - q.to.x, P.p.z - q.to.z) > 130) lose(); /* along the streets only: the roof of a tall tower is further than that from its foot */ else if (w.t > .5 && (q.at.distanceTo(a.copy(P.p).setY(P.p.y + 1)) < 3.4 || q.at.distanceTo(a) < 5 && P.dashT > 0)) caught(); return false; }
     if (wants) {
       if (hit.E) { hit.E = 0; if (!w.grip) Sound.play('charge'); }
       if (E && (s === 'thirst' || s === 'drink')) { w.eased = true; if (s === 'drink') w.home.g.spared = true; }   // one press, however short, saves the painting. Only the lights are lost
