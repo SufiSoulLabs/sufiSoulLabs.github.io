@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { U } from './look.js';
 const R = Math.random;
-export const BOLT = { hold: .2, time: 5, gap: .10, step: 9, up: 4.5, hug: 14 };   // how long dash is held before he goes, how long it lasts, one flash, its metres, up a wall (more, and he leaves the picture), and from how far up he comes down on to a roof
+export const BOLT = { hold: .2, time: 5, gap: .10, step: 9, up: 4.5, down: 5, hug: 14 };   // how long dash is held before he goes, how long it lasts, one flash, its metres, up a wall and down off a roof (more, and he leaves the picture), and from how far up he comes down on to a roof
 export function makeLightning(scene, Sound, bones, calm) {
   const MANY = 40, SEG = 20, g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let i = 0; i <= SEG; i++) { v.push(i, -1, 0, i, 1, 0); if (i < SEG) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
   const at = n => new THREE.InstancedBufferAttribute(new Float32Array(MANY * n), n), from = at(3), to = at(3), how = at(4); how.array.fill(-99); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.setAttribute('from', from); g.setAttribute('to', to); g.setAttribute('how', how); g.instanceCount = MANY;   // how: born, how long it lives, how thick, its number
