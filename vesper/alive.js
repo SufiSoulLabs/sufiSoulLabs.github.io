@@ -14,6 +14,8 @@ export class Alive {
   }
   // pushed: `dir` in the world, `much` in radians a second. The chest goes with the push, the head comes after it
   push(dir, much, head = 1) { t.crossVectors(THREE.Object3D.DEFAULT_UP, dir); this.trunk.v.addScaledVector(t, much); this.skull.v.addScaledVector(t, -much * .55 * head); }
+  // struck at one place: he turns the way that blow would turn him. A hook takes the head round, a kick in the ribs bends him sideways
+  struck(at, dir, high, much = 1) { t.setFromMatrixPosition(this.mine[high ? 2 : 0].matrixWorld); u.subVectors(at, t); t.crossVectors(u, dir).multiplyScalar(much); if (high) { this.skull.v.addScaledVector(t, 46); this.trunk.v.addScaledVector(t, 9); } else this.trunk.v.addScaledVector(t, 22); }
   still() { for (const s of [this.trunk, this.skull]) { s.a.set(0, 0, 0); s.v.set(0, 0, 0); } }
   before() { if (this.held) this.mine.forEach((b, i) => b.quaternion.copy(this.base[i])); this.held = false; }       // the mixer only writes what has changed, so our own turn has to come off first
   // sway: how much of the springs is shown. look: a point in the world, or null. give: how far he may turn to it, 0 to 1. from: where his eyes are
