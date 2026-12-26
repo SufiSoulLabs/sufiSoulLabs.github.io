@@ -1,7 +1,7 @@
 // The blow lands on him, and not beside him. In the last twelfth of a second before it lands, the arm or the leg is bent so that the fist or the foot arrives on the skin of whoever is hit, and the body steps in for what the limb cannot reach.
 //   const meet = new Meet(group, bones, aims, at);   aims: your own moves as in AIMS below, at: the second of the clip in which they land (.125). bones: { R_Hand: yours, ... }, named as below, whatever yours are called
 //     every picture: meet.before(); mixer.update(dt); place the group; meet.after(move, seconds, look, where he strikes to, on the ground?)
-// The idea is known as motion warping. Tested by painting/contact.cjs, which counts the centimetres, and by check/body.cjs on another body.
+// The idea is known as motion warping. Tested by painting/check/contact.cjs, which counts the centimetres, and by check/body.cjs on another body.
 // look, the one who is hit: { body: his group, bone: name => his bone, alive: his Alive, or nothing }. A group faces along x, stands on its own zero, and its bones have the size of a real man's (if not, group.scale)
 import * as THREE from 'three';
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), f = V(), tip = V(), q = new THREE.Quaternion(), h = new THREE.Quaternion(), clamp = (v, l, m) => Math.min(m, Math.max(l, v)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };

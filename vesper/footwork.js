@@ -3,7 +3,7 @@
 //   const r = feet.tick(dt, v, wish, now, busy);   v: his speed, wish: where the player pushes (length 0 to 1), now: the footwork move that is playing, or null, busy: some other move is playing
 //   r is null, 'end' (stop the move: he runs on), or a move to start: { n: 'skid' | 'skidR' | 'burst', secs, dir, turn }. Keep that object while it plays and count its clip in now.t: that is `now`
 //   Speed:  v.lerp(wish * top, ease(feet.grip(now, edge, usual), dt))     edge: true if there is a drop just ahead     Facing:  if (feet.free(now)) face(lead, wish, ease(now ? 9 : 16, dt), feet.side)
-// The moves are recorded people: `skid`, `skidR` and `burst` in library/motion/parkour.json. Tested by painting/slide.cjs in a game and by check/body.cjs on another body
+// The moves are recorded people: `skid`, `skidR` and `burst` in library/motion/parkour.json. Tested by painting/check/slide.cjs in a game and by check/body.cjs on another body
 const TAU = Math.PI * 2;
 // Which way he faces goes round by its angle. Never mix two directions: ahead and behind cancel out, and he runs backwards
 export function face(lead, to, k, side = 1) { const a = Math.atan2(lead.x, lead.z), d = (Math.atan2(to.x, to.z) - a + Math.PI * 5) % TAU - Math.PI, b = a + (Math.abs(d) > 2.9 ? Math.PI * side : d) * k; lead.x = Math.sin(b); lead.y = 0; lead.z = Math.cos(b); return lead; }
