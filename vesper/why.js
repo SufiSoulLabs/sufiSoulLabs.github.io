@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { U, WET } from './look.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, soft = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-export const WHY = { comic: 1.7, out: 5.0, last: 10.8, hand: 16.2, into: 18.6, safe: 21.4, end: 27.2, lamps: 2.6 };
-const LINES = [[.7, 'This city used to have a light in every window.', 3.7], [5.5, 'Then a darkness got into the walls. The lights died, and the streets flooded.', 4.8], [11.3, "One building was left. Vesper's own. He knew everyone in it.", 4.4], [16.6, 'He put his hand on the wall to stop it.', 1.9], [18.9, 'The darkness went into him instead.', 2.3], [21.9, 'And their lights came back on. So he is going to save the rest.', 4.8]];
+export const WHY = { comic: 1.7, out: 8.6, last: 14.4, hand: 19.8, into: 22.2, safe: 25.8, end: 31.6, lamps: 3.0 };
+const LINES = [[.7, "Every evening, Vesper lit this city's lamps.", 3.3], [4.5, 'After so many years, the light stayed in his hands.', 3.6], [9.1, 'Then a darkness put out every window, and the streets flooded.', 4.6], [14.9, 'One building was left. His own.', 4.2], [20.2, 'He put his hand on the wall to stop it.', 1.9], [22.6, 'The darkness went into him, and the light in his hands held it there.', 3.2], [26.3, 'Now its strength is his. He will use it to bring back every light.', 4.8]];   // why he can do it: the light holds the darkness, and the darkness makes him strong
 // every lamp in the city, on or off
 export const lamps = (W, g, on) => { g.on = on ? 2 : 0; g.lit = on ? g.h + 2 : g.h; W.set(g); };
 // the home he starts beside: always lit, never one of the nine
