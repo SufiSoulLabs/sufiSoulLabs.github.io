@@ -98,8 +98,10 @@ export function makeWorld(scene, place) {
   // ---- warm air and chimney breath: rings that climb, so you can see where the sky will carry you
   const up3 = Math.min(3, lifts.length ? 3 : 0), hoops = new THREE.InstancedMesh(new THREE.TorusGeometry(1, .05, 5, 30).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(1, .90, .62, '') }), Math.max(1, lifts.length * 3)); hoops.frustumCulled = false; if (up3) scene.add(hoops);
   // a painting on one wall: which wall (1 +x, 2 -x, 3 +z, 4 -z), which painting, when it began, and which end of the wall
-  const mural = (g, k, wall, end, at) => { const b = g.parts[0]; b.mural = [wall, k, at, end]; murals.setXYZW(b.slot, ...b.mural); murals.needsUpdate = true; };
-  return { mural, ink(g) { const b = g.parts[0]; murals.setXYZW(b.slot, ...b.mural); murals.needsUpdate = true; }, bare() { for (const b of every) b.mural = null; murals.array.fill(0); murals.needsUpdate = true; }, place, lifts, solids, all: [...solids, ...extras], groups: live, rails, home, tower, water, shadows, sparks, loose, trims: trims.length, boxes: n,
+  const mural = (g, k, wall, end, at) => { const b = g.parts[0]; b.mural = [wall, k, at, end > 0 ? 1 : 0]; murals.setXYZW(b.slot, ...b.mural); murals.needsUpdate = true; };
+  // how much of a painting has died, 0 to 1
+  const wither = (g, k) => { const b = g.parts[0]; if (!b.mural) return; const end = b.mural[3] > .5; b.mural[3] = end ? 1 + k * .999 : -k * .499; murals.setXYZW(b.slot, ...b.mural); murals.needsUpdate = true; };
+  return { mural, wither, ink(g) { const b = g.parts[0]; murals.setXYZW(b.slot, ...b.mural); murals.needsUpdate = true; }, bare() { for (const b of every) b.mural = null; murals.array.fill(0); murals.needsUpdate = true; }, place, lifts, solids, all: [...solids, ...extras], groups: live, rails, home, tower, water, shadows, sparks, loose, trims: trims.length, boxes: n,
     set(g) { if (g.ship) return; for (const b of g.parts) town.info.setXYZW(b.slot, b.seed, g.lit - b.y0, b.hue, g.on === 2 ? 2.5 : g.on ? g.red ? 1.5 : 1 : g.red ? .4 : g.chaos ? .25 : 0); town.info.needsUpdate = true; },
     near(p) { eye.copy(p); wait = wait ? wait - 1 : 24;   // nearest first, so a graphics chip can skip what they hide. One small job in each picture, never all of it in one
       if (wait === 24) for (const b of every) { const x = Math.max(b.x0 - p.x, 0, p.x - b.x1), z = Math.max(b.z0 - p.z, 0, p.z - b.z1); b.far = x * x + z * z; }
