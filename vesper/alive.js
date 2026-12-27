@@ -11,7 +11,7 @@ export class Alive {
   constructor(group, bones) {
     this.group = group; this.line = []; for (let b = bones.Head; b && b !== group; b = b.parent) this.line.unshift(b); this.mine = ['Spine1', 'Spine2', 'Neck', 'Head'].map(n => bones[n]); this.base = this.mine.map(b => b.quaternion.clone()); this.held = false;
     this.trunk = new Spring(150, 13, .42); this.skull = new Spring(210, 13, .5); this.eyes = AHEAD.clone(); this.w = 0;
-    q.identity(); for (const b of this.line) q.multiply(b.quaternion); this.front = AHEAD.clone().applyQuaternion(q.invert());          // which way his face is, seen from the bone of his head. Made before any move is played
+    q.identity(); for (const b of this.line) q.multiply(b.quaternion); this.front = AHEAD.clone().applyQuaternion(q.invert()); this.top = V(0, 1, 0).applyQuaternion(q);          // which way his face is, seen from the bone of his head. Made before any move is played
   }
   // pushed: `dir` in the world, `much` in radians a second. The chest goes with the push, the head comes after it
   push(dir, much, head = 1) { t.crossVectors(THREE.Object3D.DEFAULT_UP, dir); this.trunk.v.addScaledVector(t, much); this.skull.v.addScaledVector(t, -much * .55 * head); }
