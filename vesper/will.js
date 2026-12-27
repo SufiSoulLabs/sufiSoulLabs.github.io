@@ -33,8 +33,8 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
   w.speaks = () => /call|loose|thirst|drink|chase/.test(w.state) || w.over > 0;
   const tell = (t, s) => fx.say(t, s, true), say = (k, first, later, s = 3) => { if (!once[k]) { once[k] = 1; tell(first, s + 1.5); } else if (later) tell(later, s); };
   const go = s => { w.state = s; w.t = 0; if (s !== 'drink') w.grip = 0; }, n = () => Math.max(1, J.taken), top = g => g.h + 1.5;
-  w.reset = () => { go(''); Object.assign(w, { k: 0, calls: 0, asked: -1, roam: 0, chase: null, home: null, held: 0, let: 0, yes: 0 }); for (const k in once) delete once[k]; birds.m.visible = false; for (const g of W.groups) { delete g.short; g.hops = 0; g.dead = 0; g.spared = false; } };
-  Object.defineProperty(w, 'busy', { get: () => !!w.state });
+  w.reset = () => { go(''); Object.assign(w, { k: 0, calls: 0, asked: -1, roam: 0, chase: null, last: null, home: null, held: 0, let: 0, yes: 0 }); for (const k in once) delete once[k]; birds.m.visible = false; for (const g of W.groups) { delete g.short; g.hops = 0; g.dead = 0; g.spared = false; } };
+  Object.defineProperty(w, 'busy', { get: () => !!w.state || !!w.last });
   w.call = on => call(on);
   w.fight = () => { w.calls = 0; if (w.state && w.state !== 'chase') go(''); };                     // a new fight begins
   w.fierce = () => w.state === 'loose' && J.n < 10;
@@ -73,8 +73,8 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
     // on the roof itself, beside a mast or a spire and never on its tip
     const roof = () => { for (const r of [0, 3, 5, 7]) for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const y = fx.floor(cx + x * r, 1e4, cz + z * r); if (Math.abs(y - g.h) < 5) return V(cx + x * r, y + 2.2, cz + z * r); } return V(cx, fx.floor(cx, 1e4, cz) + 2.2, cz); }, to = open.length ? open[0].at : roof();
     const from = P.p.clone().setY(P.p.y + 1.2), path = route(from, to, q); w.chase = { g, path, at: from, to, lag: P.p.clone().setY(P.p.y + 1.2) }; P.drain = null; P.charge = 0; go('chase'); Sound.play('dark'); Sound.play('blast'); fx.shake(.35); fx.burst(P.p, 24, 11, RED, .5); fx.refill();
-    tell(once.run ? open.length ? 'There it goes!' : 'It is on the roof!' : open.length ? 'The darkness got away! Chase it and catch it.' : 'The darkness got away! It is on the roof. Catch it.', 3.4); once.run = 1; }
-  function caught() { const q = w.chase, g = q.g; g.hops = (g.hops || 0) + 1; Sound.play('hit'); Sound.note(1 + g.hops * 2); fx.freeze(.07); fx.shake(.3); fx.ring(q.at, UP, 8, HOT, .5); fx.burst(q.at, 34, 12, RED, .5); P.kick = 1; P.dashT = 0; P.v.multiplyScalar(.4); const cuts = WILL.cuts(J.taken); w.chase = null; go(''); if (g.hops >= cuts.length) { birds.m.visible = false; fx.empty(g); } else { P.charge = cuts[g.hops] || 1; g.lit = mix(g.h, WET.H, P.charge); W.set(g); flee(g); } }
+    tell(once.run ? open.length ? 'There it goes!' : 'It is on the roof!' : open.length ? 'The darkness got away! Go after it and dash into it.' : 'The darkness got away! It is on the roof. Catch it.', 3.4); once.run = 1; }
+  function caught() { const q = w.chase, g = q.g; g.hops = (g.hops || 0) + 1; Sound.play('hit'); Sound.note(1 + g.hops * 2); fx.freeze(.07); fx.shake(.3); fx.ring(q.at, UP, 8, HOT, .5); fx.burst(q.at, 34, 12, RED, .5); P.kick = 1; if (P.dashT > 0) { P.hitT = .24; P.done = false; fx.word && fx.word('POW!', a.copy(P.p).setY(P.p.y + 2.6), .8, '#ff5b4a', .5); } P.dashT = 0; P.hunt = null; P.v.multiplyScalar(.4); const cuts = WILL.cuts(J.taken); w.chase = null; go(''); if (g.hops >= cuts.length) { birds.m.visible = false; if (P.hitT > 0) w.last = { g, t: .30 }; else fx.empty(g); } else { P.charge = cuts[g.hops] || 1; g.lit = mix(g.h, WET.H, P.charge); W.set(g); flee(g); } }
   const lose = () => { const g = w.chase.g; g.hops = 0; g.lit = g.h; g.on = 0; W.set(g); w.chase = null; go(''); tell('You lost it. The darkness is back in the building.', 2.5); };
 
   // ---- giving it back
@@ -84,7 +84,8 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
   // ---- every step. True: he is not the player's just now
   w.step = (dt, hit) => {
     w.t += dt; const s = w.state, E = held.E, fight = !!J.foe && !J.scene, wants = s === 'call' || s === 'loose' || s === 'thirst' || s === 'drink';
-    if (s === 'chase') { const q = w.chase; if (P.drain || J.foe || Math.hypot(P.p.x - q.to.x, P.p.z - q.to.z) > 130) lose(); /* along the streets only: the roof of a tall tower is further than that from its foot */ else if (w.t > .5 && (q.at.distanceTo(a.copy(P.p).setY(P.p.y + 1)) < 3.4 || q.at.distanceTo(a) < 5 && P.dashT > 0)) caught(); return false; }
+    if (w.last) { hit.E = 0; return false; }   // the darkness is on its way into him: nothing new begins
+    if (s === 'chase') { const q = w.chase; if (P.drain || J.foe || Math.hypot(P.p.x - q.to.x, P.p.z - q.to.z) > 130) lose(); /* along the streets only: the roof of a tall tower is further than that from its foot */ else if (w.t > .5 && q.at.distanceTo(a.copy(P.p).setY(P.p.y + 1)) < (P.dashT > 0 ? P.hunt ? 2.2 : 5 : 3.4)) caught(); return false; }
     if (wants) {
       if (hit.E) { hit.E = 0; if (!w.grip) Sound.play('charge'); }
       if (E && (s === 'thirst' || s === 'drink')) { w.eased = true; if (s === 'drink') w.home.g.spared = true; }   // one press, however short, saves the painting. Only the lights are lost
@@ -111,6 +112,7 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
     if (w.state && w.state !== 'chase' && (J.scene || J.launch || J.end || P.sink)) go('');   // a film is never his
     const s = w.state, to = s === 'call' ? .34 + .10 * Math.sin(time * 9) + .12 * Math.min(1, w.t / WILL.call) : s === 'loose' ? .80 : s === 'thirst' || s === 'drink' ? .70 : 0; w.k += ((w.over > 0 && P.drain ? .55 : to * (1 - .75 * Math.min(1, w.grip))) - w.k) * ease(s ? 8 : 3.5, dt); if (w.k < .004) w.k = 0; if (!P.drain) w.over = 0;
     w.heat = s === 'loose' ? .95 : s === 'drink' || s === 'thirst' ? .7 : s === 'call' ? .30 : 0;
+    if (w.last && (w.last.t -= dt) <= 0) { const g = w.last.g; w.last = null; fx.empty(g); }   // the last blow is seen before the darkness goes into him
     const q = w.chase; birds.m.visible = !!q; if (q) { let go = 24 * dt; while (go > 0 && q.path.length) { const l = q.at.distanceTo(q.path[0]); if (l <= go) { q.at.copy(q.path.shift()); go -= l; } else { q.at.lerp(q.path[0], go / l); go = 0; } } q.lag.lerp(q.at, ease(3.2, dt)); birds.u.at.value.copy(q.at); birds.u.old.value.copy(q.lag); birds.u.k.value = Math.min(1, w.t * 4 + .2); if (R() < dt * 26) fx.dot(q.at.x + (R() - .5) * 2, q.at.y + (R() - .5) * 2, q.at.z + (R() - .5) * 2, (R() - .5) * 3, 2, (R() - .5) * 3, .8, .5, RED); if ((q.beat = (q.beat || 0) - dt) <= 0) { q.beat = 1.1; fx.ring(q.at, a.subVectors(C.at, q.at).normalize(), 5, RED, .9); } }
   };
   w.pose = () => w.state === 'mend' ? 'drain' : w.state === 'drink' ? held.E ? 'coil' : 'drain' : w.state === 'thirst' ? 'fly' : w.state === 'call' && held.E && !P.combo && P.dashT <= 0 && P.hurtT <= 0 ? 'coil' : '';
