@@ -1,9 +1,9 @@
 // The dark he took in has a will of its own, and it grows with every building. The player feels it in the hands: he does something nobody asked for, and holding the same key that takes the dark holds him back.
 // It is never a broken control. It always calls first (a sound, his arms go black, a line that says what to hold), and holding on always works. How long that takes is `grip`.
-//   in a fight   from the fifth on, it offers to fight for him: twice as hard, and nothing can hurt him. The price comes after the last blow: it wants light, and takes it from people he freed
+//   in a fight   from the fifth on, it wants to fight for him: twice as hard, and nothing can hurt him. The price comes after the last blow: it wants light, and takes it from people he freed
 //   between them from the sixth building on, a lit house is enough to wake it
 //   at a wall    three ways to empty a building. The first three: hold on. The next three: it runs, and he has to catch it. The last three: it holds HIM, and he has to let go in time
-// Every yes makes the next no harder (`w.yes`). Every no wins one step back. It always asks: taking him without asking was tried and thrown out.
+// It is not a test of character: wanting control is what the darkness is. Every time it wins, holding gets harder (`w.yes`). Every time he holds, he wins one step back. It always asks: taking him without asking was tried and thrown out.
 // What it takes stays dark until he comes back and gives it back. Nothing counts that but the windows.
 import * as THREE from 'three';
 import { U, WET } from './look.js';
@@ -49,9 +49,9 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
   const thirst = () => { const s = goal(WILL.near); if (!s) { go(''); return false; } w.home = s; w.eased = false; w.from = P.p.clone(); w.way = Math.max(.7, (s.via ? s.via.distanceTo(P.p) + s.via.distanceTo(s.at) : s.d) / WILL.fast); fx.leave(); P.move = ''; P.combo = null; P.trick = null; P.hitT = P.dashT = P.fly = 0; go('thirst'); Sound.play('dark'); say('thirst', `The darkness is hungry! It wants their light. Hold ${key} to stop it!`, `It is stealing their light! Hold ${key}!`); return true; };
   const free = () => {                                                                             // he has it in hand again. That must feel as good as letting it loose
     const was = w.state; w.held++; if (was !== 'drink' && was !== 'thirst') w.yes = Math.max(0, w.yes - 1); Sound.play('blast'); Sound.note(2); fx.shake(.3); fx.freeze(.07); fx.ring(P.p, UP, 9, TELL, .4); fx.ring(P.p, UP, WILL.push * 1.6, HOT, .8); fx.burst(P.p, 40, 13, HOT, .5); P.kick = 1; fx.refill(); if (J.foe) J.shove(WILL.push);
-    if (was === 'drink') { P.v.copy(w.home.n).multiplyScalar(13).setY(15); P.lead.copy(w.home.n); fx.leave(); fx.flip(.7, 'back'); const art = painted(w.home.g); say(art ? 'spared' : 'drunk', `You ${art ? 'saved the painting' : 'stopped it'}, but some rooms are dark. Hold ${touch ? 'CLEANSE' : 'E'} there to light them.`, art ? 'You saved the painting. Some rooms are dark.' : 'You stopped it. Some rooms are dark.', 4); }
+    if (was === 'drink') { P.v.copy(w.home.n).multiplyScalar(13).setY(15); P.lead.copy(w.home.n); fx.leave(); fx.flip(.7, 'back'); const art = painted(w.home.g); say(art ? 'spared' : 'drunk', `You ${art ? 'saved the painting' : 'stopped it'}, but some rooms are dark. Hold ${touch ? 'CLEANSE' : 'E'} there to light them.`, art ? 'You saved the painting, but some rooms are dark.' : 'You stopped it, but some rooms are dark.', 4); }
     else say('free' + (J.foe ? 1 : 0), J.foe ? 'You held it back, and it knocked them off balance. Hit them!' : 'You held it back.', '', 2); go(''); };
-  const leaves = () => { P.v.copy(w.home.n).multiplyScalar(9).setY(8); P.lead.copy(w.home.n); fx.leave(); const art = painted(w.home.g), dead = art && !w.home.g.spared; if (art && !dead) say('kept', 'You saved the painting, but the top floors are dark.', '', 4); else say(dead ? 'dead' : 'full', dead ? `The darkness is full. The painting is dead. Hold ${touch ? 'CLEANSE' : 'E'} there to bring it back.` : 'The darkness is full. It left the top floors dark.', dead ? 'It is full. Another painting is dead.' : 'It is full. More rooms are dark.', 4); go(''); };
+  const leaves = () => { P.v.copy(w.home.n).multiplyScalar(9).setY(8); P.lead.copy(w.home.n); fx.leave(); const art = painted(w.home.g), dead = art && !w.home.g.spared; if (art && !dead) say('kept', 'You saved the painting, but the top floors are dark.', '', 4); else say(dead ? 'dead' : 'full', dead ? `The darkness is full. The painting is gone. Hold ${touch ? 'CLEANSE' : 'E'} there to bring it back.` : 'The darkness is full. It left the top floors dark.', dead ? 'It is full. Another painting is gone.' : 'It is full. More rooms are dark.', 4); go(''); };
 
   // ---- at the wall. Says what to do with a building that is being emptied: nothing, 'gone' (it ran), 'wait' (his hand will not come off) or 'done'
   w.drain = (g, dt) => {
@@ -75,7 +75,7 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
     const from = P.p.clone().setY(P.p.y + 1.2), path = route(from, to, q); w.chase = { g, path, at: from, to, lag: P.p.clone().setY(P.p.y + 1.2) }; P.drain = null; P.charge = 0; go('chase'); Sound.play('dark'); Sound.play('blast'); fx.shake(.35); fx.burst(P.p, 24, 11, RED, .5); fx.refill();
     tell(once.run ? open.length ? 'There it goes!' : 'It is on the roof!' : open.length ? 'The darkness got away! Go after it and dash into it.' : 'The darkness got away! It is on the roof. Catch it.', 3.4); once.run = 1; }
   function caught() { const q = w.chase, g = q.g; g.hops = (g.hops || 0) + 1; Sound.play('hit'); Sound.note(1 + g.hops * 2); fx.freeze(.07); fx.shake(.3); fx.ring(q.at, UP, 8, HOT, .5); fx.burst(q.at, 34, 12, RED, .5); P.kick = 1; if (P.dashT > 0) { P.hitT = .24; P.done = false; fx.word && fx.word('POW!', a.copy(P.p).setY(P.p.y + 2.6), .8, '#ff5b4a', .5); } P.dashT = 0; P.hunt = null; P.v.multiplyScalar(.4); const cuts = WILL.cuts(J.taken); w.chase = null; go(''); if (g.hops >= cuts.length) { birds.m.visible = false; if (P.hitT > 0) w.last = { g, t: .30 }; else fx.empty(g); } else { P.charge = cuts[g.hops] || 1; g.lit = mix(g.h, WET.H, P.charge); W.set(g); flee(g); } }
-  const lose = () => { const g = w.chase.g; g.hops = 0; g.lit = g.h; g.on = 0; W.set(g); w.chase = null; go(''); tell('You lost it. The darkness is back in the building.', 2.5); };
+  const lose = () => { const g = w.chase.g; g.hops = 0; g.lit = g.h; g.on = 0; W.set(g); w.chase = null; go(''); tell('It got away. The darkness is back in the building.', 2.5); };
 
   // ---- giving it back
   w.mend = g => { w.home = { g }; fx.leave(); P.v.set(0, 0, 0); P.trick = null; go('mend'); Sound.play('give'); };
@@ -105,7 +105,7 @@ export function makeWill({ scene, W, P, C, J, Sound, touch, fx, held, stats }) {
     if (fight) { w.roam = 0; const at = WILL.at(J.n)[w.calls]; if (at !== undefined && J.part >= at && J.prey() && !P.combo && P.dashT <= 0) { w.calls++; call(true); } }
     else if (J.taken >= WILL.city && J.taken === J.beaten && w.asked < J.taken && J.read >= Math.min(J.beaten, 9) && !J.gaze) { if ((w.roam += dt) > WILL.wait && P.mode !== 'wall' && (w.look = (w.look || 0) - dt) <= 0) { w.look = .5; if (goal(WILL.near)) { w.asked = J.taken; call(false); } } }
     return false; };
-  function call(fighting) { w.fighting = fighting; go('call'); Sound.play('dark'); fx.shake(.18); fx.ring(P.p, UP, 6, RED, .6); if (fighting) say('fight', `The darkness offers him double strength. Hold ${key} to refuse.`, `Double strength again? Hold ${key} to refuse.`, 2.4); else say('city', `The darkness has seen a lit window. Hold ${key} to stop it!`, `It is hungry again! Hold ${key}!`); }
+  function call(fighting) { w.fighting = fighting; go('call'); Sound.play('dark'); fx.shake(.18); fx.ring(P.p, UP, 6, RED, .6); if (fighting) say('fight', `The darkness wants to fight for him. Hold ${key} to keep control.`, `It wants to take over again. Hold ${key} to keep control.`, 2.4); else say('city', `The darkness has seen a lit window. Hold ${key} to stop it!`, `It is hungry again! Hold ${key}!`); }
 
   // ---- every picture: the black on him is the only gauge there is
   w.tick = (dt, time) => {
