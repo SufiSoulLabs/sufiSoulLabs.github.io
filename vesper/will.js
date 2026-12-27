@@ -1,7 +1,7 @@
 // The dark he took in has a will of its own, and it grows with every building. The player feels it in the hands: he does something nobody asked for, and holding the same key that takes the dark holds him back.
 // It is never a broken control. It always calls first (a sound, his arms go black, a line that says what to hold), and holding on always works. How long that takes is `grip`.
-//   in a fight   it offers to fight for him: twice as hard, and nothing can hurt him. The price comes after the last blow: it wants light, and takes it from people he freed
-//   between them from the fifth building on, a lit house is enough to wake it
+//   in a fight   from the fifth on, it offers to fight for him: twice as hard, and nothing can hurt him. The price comes after the last blow: it wants light, and takes it from people he freed
+//   between them from the sixth building on, a lit house is enough to wake it
 //   at a wall    three ways to empty a building. The first three: hold on. The next three: it runs, and he has to catch it. The last three: it holds HIM, and he has to let go in time
 // Every yes makes the next no harder (`w.yes`). Every no wins one step back. It always asks: taking him without asking was tried and thrown out.
 // What it takes stays dark until he comes back and gives it back. Nothing counts that but the windows.
@@ -10,8 +10,8 @@ import { U, WET } from './look.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, ease = (r, dt) => 1 - Math.exp(-r * dt), R = Math.random;
 const HOT = [1, .80, .42], RED = [1, .24, .32], TELL = [1, .95, .85];
 // every number that decides how strong it is. n is how many buildings he has taken in, 1 to 9
-export const WILL = { call: 1.9, grip: (n, yes) => (.55 + .10 * n) * (1 + .14 * yes), most_yes: 7, loose: n => 3 + .35 * n, first: 2, city: 5, wait: 7, near: 62, fast: 34, drink: 6.5, floor: .38, mend: 2.6, push: 13,
-  at: n => n > 9 ? [.45] : n > 6 ? [.22, .62] : n > 1 ? [.30] : [.45],                     // how far into a fight it calls
+export const WILL = { call: 1.9, grip: (n, yes) => (.55 + .10 * n) * (1 + .14 * yes), most_yes: 7, loose: n => 3 + .35 * n, first: 2, city: 6, wait: 7, near: 62, fast: 34, drink: 6.5, floor: .38, mend: 2.6, push: 13,
+  at: n => n > 9 ? [.45] : n > 6 ? [.22, .62] : n > 4 ? [.30] : [],                        // how far into a fight it calls. The first four fights are his own: he must be somebody before anything can take him over
   way: taken => taken > 5 ? 'cling' : taken > 2 ? 'run' : 'hold', cuts: taken => [[.5], [.38, .7], [.3, .55, .8]][taken - 3], late: .5, most: 3 };
 
 // the dark when it runs: a flock of black birds with embers on their wings. In his hands they become the swallows
